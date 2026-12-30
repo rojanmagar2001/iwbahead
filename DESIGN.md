@@ -1,6 +1,6 @@
 # Design
 
-**Idea.** The curriculum is a patch panel. Each lesson is a port, and finishing one plugs in a cable. The panel is the home page and the progress view.
+**Idea.** The curriculum is a patch panel. Each lesson is a port, and knowing one well (solid) plugs in a cable. The panel is the home page and the progress view.
 
 **Colour.** Track colours come from network cable jackets (aqua, violet, lime, yellow, orange and so on) and are always paired with `--ink` text. Aqua fills the masthead. A lesson's header takes its track colour. Reading areas stay plain.
 

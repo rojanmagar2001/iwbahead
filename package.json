@@ -3,8 +3,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node --test tests/*.test.js && node tests/content.mjs",
+    "test": "node --test tests/*.test.js && node tests/content.mjs --strict",
     "counts": "node tests/counts.mjs",
-    "smoke": "node tests/smoke.cjs"
+    "smoke": "node tests/smoke.cjs && node --test tests/labs-browser.test.js"
   }
 }

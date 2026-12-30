@@ -15,9 +15,9 @@ Constraints: no build step, no server, no tracking, no runtime dependencies. Fol
 
 ## Phase 2: better practice (parallel)
 
-- [ ] **Questions.** Make distractors plausible and similar in length to the answer. Add two recall questions per lesson.
-- [ ] **Labs.** Every lab has challenges with a checkable goal, saved when solved.
-- [ ] **Mastery and guidance.** Mastery comes from answers, not only self-rating. The home page says what to do next. Weak lessons are listed. A placement check lets people skip what they know. Guesses and notes are saved.
+- [x] **Questions.** Make distractors plausible and similar in length to the answer. Add two recall questions per lesson.
+- [x] **Labs.** Every lab has challenges with a checkable goal, saved when solved.
+- [x] **Mastery and guidance.** Mastery comes from answers, not only self-rating. The home page says what to do next. Weak lessons are listed. A placement check lets people skip what they know. Guesses and notes are saved.
 
 ## Phase 3: dependable everywhere
 
