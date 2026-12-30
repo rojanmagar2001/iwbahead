@@ -1,5 +1,5 @@
 import { $$, esc } from '../dom.js';
-import { challenges, hiddenNote, refs } from './challenges.js';
+import { challenges, hiddenNote, refs, uid } from './challenges.js';
 
 const F = [['minute', 0, 59], ['hour', 0, 23], ['day of month', 1, 31], ['month', 1, 12], ['day of week', 0, 7]];
 const MON = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
@@ -131,8 +131,9 @@ export const CHALLENGES = {
 
 export default function (el) {
   const EX = ['*/15 * * * *', '30 2 * * *', '0 9 * * 1-5', '0 0 1 * *', '0 3 13 * 5'];
-  el.innerHTML = `<label>Schedule <input class="in wide" data-r="text" value="30 2 * * 1" spellcheck="false" autocomplete="off" autocapitalize="none"></label>
-   <p class="hint">minute, hour, day of month, month, day of week</p><p class="err" data-r="err" role="alert"></p>
+  const id = uid();
+  el.innerHTML = `<label>Schedule <input class="in wide" data-r="text" aria-describedby="${id}" value="30 2 * * 1" spellcheck="false" autocomplete="off" autocapitalize="none"></label>
+   <p class="hint">minute, hour, day of month, month, day of week</p><p class="err" data-r="err" id="${id}" aria-live="polite"></p>
    <div data-result><div class="chips" role="group" aria-label="Examples">${EX.map((e) => `<button type="button" class="chip mono" data-e="${e}">${e}</button>`).join('')}</div>
    <p class="big" data-r="words" aria-live="polite"></p><ol class="plain" data-r="runs"></ol></div>${hiddenNote}`;
   const at = refs(el);
@@ -147,6 +148,7 @@ export default function (el) {
     } catch (e) { error = e.message; }
     // During a challenge the field starts empty, and Check explains what is wrong with it.
     at('err').textContent = open ? '' : error;
+    at('text').setAttribute('aria-invalid', Boolean(error) && !open);
     at('words').textContent = words;
     at('runs').innerHTML = runs;
   };

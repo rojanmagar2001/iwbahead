@@ -68,9 +68,9 @@ export const CHALLENGES = {
 };
 
 export default function (el) {
-  el.innerHTML = `<label>Target <output data-r="target" class="big"></output><input type="range" data-r="slo" min="0" max="${STEPS.length - 1}" value="4"></label>
+  el.innerHTML = `<label>Target <output data-r="target" class="big" aria-live="off"></output><input type="range" data-r="slo" aria-label="Target" min="0" max="${STEPS.length - 1}" value="4"></label>
    <div data-result><dl class="facts" data-r="facts"></dl>
-   <label>Downtime already used this month: <output data-r="spent"></output><input type="range" data-r="used" min="0" max="180" value="12"></label>
+   <label>Downtime already used this month: <output data-r="spent" aria-live="off"></output><input type="range" data-r="used" aria-label="Downtime already used this month" min="0" max="180" value="12"></label>
    <div class="meter" role="img" data-r="meter"><span></span></div><p data-r="verdict" aria-live="polite"></p></div>${hiddenNote}`;
   const at = refs(el);
   const draw = () => {

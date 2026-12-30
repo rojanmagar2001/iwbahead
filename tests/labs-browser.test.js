@@ -39,7 +39,7 @@ after(async () => {
 });
 
 async function start({ saved = {}, lesson } = {}) {
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript((data) => {
     if (location.protocol !== 'http:' || sessionStorage.seeded) return;
     sessionStorage.seeded = '1';

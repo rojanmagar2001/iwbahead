@@ -53,7 +53,7 @@ const test = (name, run) => tests.push([name, run]);
 
 // What a test gets: a fresh browser profile and a few shortcuts.
 async function open(browser, base, { saved = {}, fixture = false } = {}) {
-  const context = await browser.newContext({ reducedMotion: 'reduce' });
+  const context = await browser.newContext({ reducedMotion: 'reduce', serviceWorkers: 'block' });
   await context.addInitScript((data) => {
     if (location.protocol !== 'http:' || sessionStorage.seeded) return; // seed only once
     sessionStorage.seeded = '1';
@@ -475,14 +475,59 @@ test('guesses and notes are saved, listed and searchable, and never run as HTML'
   assert.notEqual(await page.title(), 'owned');
 });
 
+test('the backup reminder saves a file or stays away, and only on the home page', async (start) => {
+  const none = await start();
+  await none.go('#/');
+  assert.equal(await none.page.locator('#backup').count(), 0);
+
+  const cards = cardsOf('dns', 2);
+  const { page, go, read } = await start({ saved: { cards } });
+  await go(reviewLink);
+  assert.equal(await page.locator('#backup').count(), 0);
+  await go('#/');
+  const box = page.locator('#backup');
+  assert.match(await box.innerText(), /You have not saved it to a file yet/);
+  await box.getByRole('button', { name: 'Not now' }).press('Enter');
+  assert.match(await box.innerText(), /two weeks/);
+  assert.ok(await box.locator('p').evaluate((el) => el === document.activeElement));
+  await go('#/');
+  assert.equal(await box.count(), 0);
+
+  const old = Date.now() - 31 * 864e5;
+  const second = await start({ saved: { v: 1, cards, backup: old, reminded: old } });
+  await second.go('#/');
+  const [download] = await Promise.all([second.page.waitForEvent('download'),
+    second.page.locator('#backup').getByRole('button', { name: 'Save progress to a file' }).click()]);
+  assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')).cards, cards);
+  await second.page.locator('#backup').getByText('Progress saved').waitFor();
+  assert.ok(await second.read('backup') > old);
+  await second.go('#/');
+  assert.equal(await second.page.locator('#backup').count(), 0);
+  assert.equal((await read('reminded')) > 0, true);
+});
+
 test('no page is wider than a phone', async (start) => {
   const cards = { ...cardsOf('dns', 2), ...cardsOf('boot', 1), ...card(0) };
   const { page, go } = await start({ saved: { cards, notes: { [LESSON]: 'x'.repeat(300) } } });
-  await page.setViewportSize({ width: 390, height: 844 });
-  for (const hash of ['#/', lessonLink, reviewLink, `#/${COURSE}/notes`, `#/${COURSE}/check/linux`]) {
+  const labs = (await import('../js/labs/index.js')).LABS.map((l) => `labs/${l.id}`);
+  for (const hash of ['#/', lessonLink, reviewLink, ...['notes', 'check/linux', 'glossary', 'resources', 'lesson/docker', ...labs]
+    .map((p) => `#/${COURSE}/${p}`)]) {
+    await page.setViewportSize({ width: 390, height: 844 });
     await go(hash);
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), hash);
+    if (hash.includes('/labs/')) await page.locator('.ch').waitFor();
+    // 320 is a desktop page at 400% zoom.
+    for (const width of [390, 320]) {
+      await page.setViewportSize({ width, height: 844 });
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${hash} at ${width}`);
+    }
   }
+});
+
+test('a new page moves the focus to its heading', async (start) => {
+  const { page, go } = await start();
+  await go('#/');
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Guides' }).press('Enter');
+  await page.waitForFunction(() => document.activeElement.textContent === 'Guides' && document.activeElement.matches('h1'));
 });
 
 (async () => {

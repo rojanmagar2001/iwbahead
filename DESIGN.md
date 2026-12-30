@@ -10,6 +10,8 @@
 
 **Motion.** One moment: the cable runs from the start button to the next lesson. Everything else only responds to input. Reduced motion turns it all off.
 
+**Access.** Text has a contrast of at least 4.5 to 1 in both themes, and focus outlines and field borders at least 3 to 1. Everything works from the keyboard, at 320px wide, and with targets of at least 24px. Colour never carries a meaning alone.
+
 **Avoid.** Small labels above headings, coloured bars on one side of a box, gradient text, glow, emoji as icons, grids of identical cards.
 
 **Copy.** Short, plain sentences. Buttons say what they do. Errors say what to do next.

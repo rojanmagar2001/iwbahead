@@ -135,13 +135,24 @@ export const CHALLENGES = {
 
 export default function (el) {
   let cluster = new Cluster();
-  el.innerHTML = `<div class="row"><span>Desired replicas</span><button type="button" class="chip" data-r="less" aria-label="Fewer replicas">−</button><output data-r="want" class="big num"></output><button type="button" class="chip" data-r="more" aria-label="More replicas">+</button><span data-r="have" class="num"></span></div>
+  el.innerHTML = `<div class="row"><span>Desired replicas</span><button type="button" class="chip" data-r="less" aria-label="Fewer replicas">−</button><output data-r="want" class="big num" aria-label="Desired replicas"></output><button type="button" class="chip" data-r="more" aria-label="More replicas">+</button><span data-r="have" class="num"></span></div>
    <p>Each node has room for ${ROOM} pods. Click a pod to kill it. Drain a node to empty it.</p><div class="nodes" data-r="nodes"></div><ol class="log" data-r="log" aria-live="polite" aria-label="Controller log"></ol>`;
   const at = refs(el);
   const pod = (p) => `<button type="button" class="pod ${p.state}" data-p="${p.id}" aria-label="Kill ${p.id}, ${WORDS[p.state]}">${p.id}<small>${WORDS[p.state]}</small></button>`;
   const box = (n) => `<div class="node${n.on ? '' : ' off'}"><div class="row"><strong>Node ${n.i + 1}</strong>
     <button type="button" class="chip" data-n="${n.i}" aria-label="${n.on ? 'Drain' : 'Uncordon'} node ${n.i + 1}">${n.on ? 'Drain' : 'Uncordon'}</button></div>
     <div class="pods">${cluster.pods.filter((p) => p.node === n.i).map(pod).join('')}</div></div>`;
+  // Adds only the new lines, so a screen reader does not read the whole log again each time.
+  let logged = [];
+  const drawLog = () => {
+    const { log } = cluster;
+    let fresh = 0;
+    while (fresh < log.length && !log.slice(fresh).every((x, k) => x === logged[k])) fresh++;
+    if (fresh === log.length) at('log').innerHTML = '';
+    at('log').insertAdjacentHTML('afterbegin', log.slice(0, fresh).map((x) => `<li>${esc(x)}</li>`).join(''));
+    while (at('log').childElementCount > log.length) at('log').lastElementChild.remove();
+    logged = log;
+  };
   const draw = () => {
     // Everything is drawn again, so remember which button had the focus.
     const now = at('nodes').contains(document.activeElement) ? document.activeElement.dataset : {};
@@ -151,7 +162,7 @@ export default function (el) {
     at('have').textContent = `${cluster.count('ready')} running`;
     at('nodes').innerHTML = cluster.nodes.map(box).join('')
       + (waiting.length ? `<div class="node wait"><strong>Waiting for a node</strong><div class="pods">${waiting.map(pod).join('')}</div></div>` : '');
-    at('log').innerHTML = cluster.log.map((x) => `<li>${esc(x)}</li>`).join('');
+    drawLog();
     if (now.n) $(`[data-n="${now.n}"]`, el).focus();
     // A killed pod disappears. Move to a node's button rather than losing the reader's place.
     else if (now.p) ($(`[data-p="${now.p}"]`, el) ?? $(`[data-n="${near ?? 0}"]`, el)).focus();

@@ -5,6 +5,7 @@ import { LABS } from '../labs/index.js';
 import { NAMES, tally } from '../mastery.js';
 import { linkRows } from '../parts.js';
 import { QUIZ_ID } from '../quiz.js';
+import * as store from '../store.js';
 
 const TASTE = [
   ['Memory', () => 'Not memory. If that ran out, programs would be killed and the disk would not complain.'],
@@ -107,6 +108,17 @@ const taste = () => `<section class="taste"><h2>Every lesson starts with a quest
     <button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}</div>
   <p id="taste-a" aria-live="polite"></p></section>`;
 
+function backupReminder() {
+  if (!store.backupDue()) return '';
+  const last = store.backup();
+  const when = last ? `You last saved it to a file on ${new Date(last).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}.`
+    : 'You have not saved it to a file yet.';
+  return `<section class="backup" id="backup" aria-labelledby="backup-h"><h2 id="backup-h">Keep a copy of your progress</h2>
+    <p>Your progress is only in this browser, and clearing its data would erase it. ${when}</p>
+    <div class="row"><button type="button" class="btn quiet" data-export>Save progress to a file</button>
+      <button type="button" class="link" id="not-now">Not now</button></div></section>`;
+}
+
 const labRows = () => LABS.slice(0, 5)
   .map((l) => ({ href: url('labs', l.id), title: l.title, text: l.about }));
 const guideRows = () => state.course.guides
@@ -124,14 +136,35 @@ export function home() {
       ${legend(list)}
     </div></div>
     <div class="wrap below">
+      ${backupReminder()}
       ${checks(list)}
       ${taste()}
       <section><h2>Labs you can use right now</h2>${linkRows(labRows())}
         <p><a href="${url('labs')}">See all ${LABS.length} labs</a></p></section>
       <section><h2>Guides to keep open while you work</h2>${linkRows(guideRows())}</section>
     </div>`;
+  startBackup();
   startTaste();
   startCables();
+}
+
+// Once the reader has saved a file or said "Not now", a line of text takes the reminder's place, so
+// the page does not jump and the keyboard keeps its position.
+function startBackup() {
+  const box = $('#backup');
+  if (!box) return;
+  $('#not-now').addEventListener('click', () => store.putOffBackup());
+  const stop = store.onChange((key) => {
+    if (!['backup', 'reminded'].includes(key) || store.backupDue()) return;
+    stop();
+    const focused = box.contains(document.activeElement);
+    const text = key === 'backup' ? 'Progress saved to iwbahead-progress.json. Keep it somewhere other than this device.'
+      : 'This will stay away for two weeks. You can save your progress at any time, at the bottom of the page.';
+    box.removeAttribute('aria-labelledby');
+    box.innerHTML = `<p tabindex="-1">${text}</p>`;
+    if (focused) box.firstChild.focus();
+  });
+  onLeave(stop);
 }
 
 function startTaste() {

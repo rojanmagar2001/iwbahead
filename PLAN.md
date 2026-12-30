@@ -21,9 +21,9 @@ Constraints: no build step, no server, no tracking, no runtime dependencies. Fol
 
 ## Phase 3: dependable everywhere
 
-- [ ] Works offline after one visit, and can be installed.
-- [ ] A quiet reminder to back up progress.
-- [ ] Accessibility pass: keyboard, focus, contrast, both themes, 390px.
+- [x] Works offline after one visit, and can be installed.
+- [x] A quiet reminder to back up progress.
+- [x] Accessibility pass: keyboard, focus, contrast, both themes, 390px.
 - [ ] Independent review of the whole change, then fixes.
 
 ## Contracts

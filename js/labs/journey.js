@@ -68,7 +68,11 @@ export default function (el) {
   const at = refs(el);
   const draw = () => {
     const [a, b, title, text, packet] = S[i];
-    $$('.hops li', el).forEach((l, k) => l.classList.toggle('on', k === a || k === b));
+    $$('.hops li', el).forEach((l, k) => {
+      const on = k === a || k === b;
+      l.classList.toggle('on', on);
+      if (on) l.setAttribute('aria-current', 'step'); else l.removeAttribute('aria-current');
+    });
     const x = (k) => (k + 0.5) / HOPS.length * 100;
     const w = $('.wire span', el);
     w.style.left = `${Math.min(x(a), x(b))}%`;

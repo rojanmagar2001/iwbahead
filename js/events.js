@@ -70,10 +70,11 @@ function erase(button, redraw) {
   }
   button.dataset.sure = '1';
   button.textContent = 'Erase everything? Click again to confirm';
+  say('Erase everything? Press the button again to confirm');
   setTimeout(() => {
     delete button.dataset.sure;
     button.textContent = 'Erase progress';
-  }, 5000);
+  }, 10000);
 }
 
 // redraw: draws the current page again after the saved data was replaced.
@@ -85,7 +86,7 @@ export function listen(redraw) {
     '[data-copy]': copy,
     '#open-search': openSearch,
     '#theme': toggleTheme,
-    '#export': saveFile,
+    '#export, [data-export]': saveFile,
     '#wipe': (button) => erase(button, redraw),
   };
   document.addEventListener('click', (e) => {

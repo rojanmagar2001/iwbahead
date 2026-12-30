@@ -149,7 +149,7 @@ export default function (el) {
   let setup = {};
   let timer = 0;
   el.innerHTML = `<div class="row"><label>Algorithm <select class="in" data-r="alg"><option value="rr">Round robin</option><option value="lc">Least connections</option><option value="rand">Random</option></select></label>
-    <label class="grow">Traffic <output data-r="load-text"></output><input type="range" data-r="load" min="2" max="24"></label>
+    <label class="grow">Traffic <output data-r="load-text" aria-live="off"></output><input type="range" data-r="load" aria-label="Traffic" min="2" max="24"></label>
     <label class="check"><input type="checkbox" data-r="checks"> Health checks</label></div>
     <p class="hint">A healthy server finishes ${RATE} requests per tick. A slow one finishes ${SLOW}.</p>
     <div class="servers">${NAMES.map((name, i) => `<div class="server" data-i="${i}"><strong>Server ${name}</strong><span class="st"></span><div class="queue"><span></span></div><span class="num q"></span><div class="row"><button type="button" class="chip" data-slow="${i}"></button><button type="button" class="chip" data-kill="${i}"></button></div></div>`).join('')}</div>

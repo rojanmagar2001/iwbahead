@@ -36,8 +36,18 @@ Open `http://localhost:8000`. Opening `index.html` directly does not work, becau
 | `js/mastery.js`, `js/guidance.js`, `js/placement.js` | mastery rules, what to do next, the placement check (no page code) |
 | `js/store.js` | everything saved in the browser |
 | `js/md.js` | the Markdown reader |
+| `sw.js`, `offline.json` | the offline copy: how it is kept up to date, and the list of files in it |
+| `manifest.webmanifest`, `icons/` | name and icons for the installed app |
 | `tests/` | unit tests, content check, browser test |
 | `DESIGN.md` | colours, type and layout rules |
+
+## Offline and installed
+
+After one visit the whole site works without a connection. A browser that can install sites offers to install it, usually from its menu or address bar. This needs `https` or `localhost`. Anywhere else the site works as usual, with a connection.
+
+Updates need no version number. Each time the site is opened, it checks its files with the server for up to 1.5 seconds and shows the new version if there is one. On a slower connection the new version appears at the next visit. A page that is already open keeps the version it started with. The comment at the top of `sw.js` explains why.
+
+If you add a script, style, font or icon, add it to `offline.json`. `npm test` fails if one is missing. Lessons and guides are found through `course.json`, so they need nothing extra.
 
 ## Add a lesson
 
@@ -109,11 +119,13 @@ npm run counts               # updates the question counts in course.json
 npm run smoke                # opens every page in a browser
 ```
 
-The browser test needs Playwright, which is not part of the repository: `npm install --no-save playwright && npx playwright install chromium`. GitHub runs all of these except `--strict` on every push and pull request.
+`npm run smoke` also cuts the connection and changes files on a test server, to check the offline copy. The browser tests need Playwright, which is not part of the repository: `npm install --no-save playwright && npx playwright install chromium`. GitHub runs all of these except `--strict` on every push and pull request.
 
 ## Saved data
 
 `KEYS` in `js/store.js` lists everything the site saves, and how each value is checked. Reading, export, import and erase all use it, so a new key only needs adding there. If a key changes meaning, raise `VERSION` and add a step to `upgrade()`.
+
+The home page reminds a reader to save a file when there is progress to lose and no file was saved for 30 days. "Not now" hides it for 14 days. The rule is `backupDue()` in `js/store.js`.
 
 ## Add another course
 

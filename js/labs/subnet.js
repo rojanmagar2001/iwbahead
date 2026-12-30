@@ -89,8 +89,8 @@ export const CHALLENGES = {
 export default function (el) {
   const id = uid();
   el.innerHTML = `<div class="row"><label>Address <input class="in" data-r="ip" value="10.20.37.140" spellcheck="false" autocomplete="off" aria-describedby="${id}"></label>
-    <label class="grow">Prefix <output data-r="prefix"></output><input type="range" data-r="slide" min="8" max="32" value="22"></label></div>
-    <p class="err" id="${id}" role="alert"></p><div class="bits" data-r="bits" aria-hidden="true"></div><p class="key"><span class="k net"></span>network bits <span class="k host"></span>host bits</p>
+    <label class="grow">Prefix <output data-r="prefix" aria-live="off"></output><input type="range" data-r="slide" aria-label="Prefix" min="8" max="32" value="22"></label></div>
+    <p class="err" id="${id}" aria-live="polite"></p><div class="bits" data-r="bits" aria-hidden="true"></div><p class="key"><span class="k net"></span>network bits <span class="k host"></span>host bits</p>
     <div data-result><dl class="facts" data-r="facts"></dl>
     <div class="row"><label>Is this address in the same subnet? <input class="in" data-r="other" value="10.20.38.9" spellcheck="false" autocomplete="off"></label><output data-r="same" class="verdict"></output></div></div>${hiddenNote}`;
   const at = refs(el);
@@ -100,6 +100,7 @@ export default function (el) {
     at('prefix').textContent = `/${p}`;
     at('slide').setAttribute('aria-valuetext', `/${p}`);
     document.getElementById(id).textContent = ip === null ? badAddress : '';
+    at('ip').setAttribute('aria-invalid', ip === null);
     if (ip === null) return;
     const s = subnet(ip, p);
     const bin = ip.toString(2).padStart(32, '0');

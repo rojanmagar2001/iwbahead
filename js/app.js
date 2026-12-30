@@ -1,7 +1,8 @@
 // The router: reads the address, opens the course and draws one page.
-import { $$ } from './dom.js';
+import { $, $$ } from './dom.js';
 import { main, missing, openCourse, startVisit, state, stillHere } from './context.js';
 import { listen } from './events.js';
+import { workOffline } from './offline.js';
 import { drawShell } from './shell.js';
 import { migrate } from './store.js';
 import { check } from './pages/check.js';
@@ -89,8 +90,11 @@ async function route() {
   if (!here()) return;
   showCurrentTabs();
   if (!showSection(address.section) && started) {
+    // A new page starts at its heading, so a screen reader says where the reader is now.
+    const heading = $('h1', main) ?? main;
+    heading.tabIndex = -1;
     scrollTo(0, 0);
-    main.focus({ preventScroll: true });
+    heading.focus({ preventScroll: true });
   }
   started = true;
 }
@@ -99,3 +103,4 @@ migrate();
 listen(route);
 addEventListener('hashchange', route);
 route();
+workOffline();

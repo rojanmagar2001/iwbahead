@@ -62,8 +62,8 @@ export const CHALLENGES = {
 export default function (el) {
   let mode = [6, 4, 0];
   let target = {};
-  el.innerHTML = `<table class="perm"><thead><tr><th scope="col">Who</th><th scope="col">Read (4)</th><th scope="col">Write (2)</th><th scope="col">Execute (1)</th><th scope="col">Digit</th></tr></thead><tbody>
-    ${WHO.map((w, i) => `<tr><th scope="row">${w}</th>${[4, 2, 1].map((b) => `<td><input type="checkbox" data-i="${i}" data-b="${b}" aria-label="${w} ${BITS[b]}"></td>`).join('')}<td class="num" data-d="${i}"></td></tr>`).join('')}</tbody></table>
+  el.innerHTML = `<div class="table"><table class="perm"><thead><tr><th scope="col">Who</th><th scope="col">Read (4)</th><th scope="col">Write (2)</th><th scope="col">Execute (1)</th><th scope="col">Digit</th></tr></thead><tbody>
+    ${WHO.map((w, i) => `<tr><th scope="row">${w}</th>${[4, 2, 1].map((b) => `<td><input type="checkbox" data-i="${i}" data-b="${b}" aria-label="${w} ${BITS[b]}"></td>`).join('')}<td class="num" data-d="${i}"></td></tr>`).join('')}</tbody></table></div>
     <div class="row"><label>Octal <input class="in short" data-r="octal" inputmode="numeric" maxlength="3" autocomplete="off"></label><output class="big mono" data-r="letters"></output></div>
     <p data-r="command"></p><p data-r="note" data-result aria-live="polite"></p>`;
   const at = refs(el);

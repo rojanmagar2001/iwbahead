@@ -61,6 +61,8 @@ export const KEYS = {
   skips: map(PAGE_ID, (x) => x === true),
   last: map(NAME, (x) => isText(x) && x.startsWith('#/')),
   backup: { ...single(0, (x) => Number.isFinite(x) && x >= 0), file: false },
+  // When the backup reminder was last put away.
+  reminded: { ...single(0, (x) => Number.isFinite(x) && x >= 0), file: false },
   theme: { ...single(null, (x) => x === 'light' || x === 'dark'), file: false, keep: true },
   v: { ...single(0, isCount), file: false, keep: true },
 };
@@ -235,6 +237,21 @@ export function migrate() {
 
 export const backup = () => get('backup');
 export const markBackup = (now = Date.now()) => set('backup', now);
+export const putOffBackup = (now = Date.now()) => set('reminded', now);
+
+const WORTH_SAVING = 10; // answered questions, ratings, notes, guesses and labs, counted together
+const BACKUP_DAYS = 30;
+const QUIET_DAYS = 14;
+
+// True when there is progress to lose, no file was saved for a month, and the reader has not put
+// the reminder away in the last two weeks.
+export function backupDue(now = Date.now()) {
+  const size = ['cards', 'progress', 'notes', 'guesses', 'labs']
+    .reduce((sum, k) => sum + Object.keys(get(k)).length, 0);
+  // A time in the future comes from a clock that was wrong, so it counts as long ago.
+  const recent = (time, days) => time <= now && now - time < days * 86400000;
+  return size >= WORTH_SAVING && !recent(backup(), BACKUP_DAYS) && !recent(get('reminded'), QUIET_DAYS);
+}
 
 export function exportAll() {
   const data = Object.fromEntries(fileKeys.map((k) => [k, get(k)]));

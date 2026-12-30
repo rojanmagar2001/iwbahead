@@ -204,3 +204,42 @@ test('onChange reports the key, and values the browser refuses last for the visi
   reset();
   store.set('mission', 0);
 });
+
+/* ---------- Backup reminder ---------- */
+
+const DAY = 864e5;
+const tenCards = () => put('cards', Object.fromEntries(
+  Array.from({ length: 10 }, (_, n) => [`systems-engineer/dns#${n}`, { box: 1, due: NOW }]),
+));
+
+test('the backup reminder needs progress worth saving', () => {
+  assert.equal(store.backupDue(NOW), false);
+  put('cards', { [ID]: { box: 1, due: NOW } });
+  assert.equal(store.backupDue(NOW), false);
+  tenCards();
+  assert.equal(store.backupDue(NOW), true);
+});
+
+test('a saved file quiets the reminder for 30 days, and a dismissal for 14', () => {
+  tenCards();
+  store.putOffBackup(NOW);
+  assert.equal(store.backupDue(NOW), false);
+  assert.equal(store.backupDue(NOW + 14 * DAY - 1), false);
+  assert.equal(store.backupDue(NOW + 14 * DAY), true);
+  store.markBackup(NOW + 14 * DAY);
+  assert.equal(store.backupDue(NOW + 44 * DAY - 1), false);
+  assert.equal(store.backupDue(NOW + 44 * DAY), true);
+});
+
+test('a time from a wrong clock does not silence the reminder', () => {
+  tenCards();
+  put('backup', NOW + 1000 * DAY);
+  assert.equal(store.backupDue(NOW), true);
+});
+
+test('a dismissal stays out of the file and is erased with the rest', () => {
+  store.putOffBackup(NOW);
+  assert.equal('reminded' in JSON.parse(store.exportAll()), false);
+  store.eraseAll();
+  assert.equal(store.get('reminded'), 0);
+});

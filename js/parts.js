@@ -4,7 +4,8 @@ import { onLeave, stillHere } from './context.js';
 import { mount } from './labs/index.js';
 
 export const resourceList = (list) => `<ul class="res">${list.map((r) => `
-  <li><a href="${r.url}" target="_blank" rel="noopener">${r.title}${icon('out')}</a><span
+  <li><a href="${r.url}" target="_blank" rel="noopener">${r.title}${icon('out')}<span
+    class="sr"> (opens a new tab)</span></a><span
     class="tag">${r.kind}${r.paid ? ', paid' : ''}</span><p>${r.why}</p></li>`).join('')}</ul>`;
 
 // Rows of a link and a sentence: [{ href, title, text }].
