@@ -1,7 +1,7 @@
 :::predict
 Your dashboard shows an average response time of 120 ms. Support says customers complain that the site is slow. Can both be right?
 ---
-Yes. If 95 requests take 50 ms and 5 take 1.5 seconds, the average is about 120 ms. One in twenty is very slow, and a visitor who loads 20 things meets one on almost every page. Look at percentiles: p50 for the typical case, p99 for the unhappy one.
+Yes. If 95 requests take 50 ms and 5 take 1.5 seconds, the average is about 120 ms. One in twenty is very slow, and a visitor who loads 20 things meets one on about two pages in three. Look at percentiles: p50 for the typical case, p99 for the unhappy one.
 :::
 
 ## Three kinds of evidence
