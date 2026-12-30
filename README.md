@@ -27,8 +27,15 @@ Open `http://localhost:8000`. Opening `index.html` directly does not work, becau
 | `courses/systems-engineer/guides/*.md` | one file per guide |
 | `courses/systems-engineer/glossary.json` | terms |
 | `js/labs/*.js` | one file per lab |
+| `js/app.js` | the router: picks a page for the address |
+| `js/pages/*.js` | one file per page, plus search |
+| `js/context.js` | what pages share: the open course, loading, links, page cleanup |
+| `js/shell.js`, `js/events.js` | header, footer and theme; clicks and keys that work everywhere |
+| `js/quiz.js` | asks questions, for lessons and Review |
+| `js/questions.js`, `js/session.js`, `js/mastery.js` | question format, review order, mastery rules (no page code) |
+| `js/store.js` | everything saved in the browser |
 | `js/md.js` | the Markdown reader |
-| `js/app.js` | pages, routing, search |
+| `tests/` | unit tests, content check, browser test |
 | `DESIGN.md` | colours, type and layout rules |
 
 ## Add a lesson
@@ -69,10 +76,33 @@ Both sides.
 - A wrong option
 + The right option
 > Why.
+? A typed question, with one = line for each accepted answer
+= systemctl restart nginx
+= sudo systemctl restart nginx
+> Why.
+? A question the reader answers in their own words, then marks
+~ The model answer.
+> Why.
 :::
 ```
 
+A multiple choice question has exactly one `+` line. In typed answers, extra spaces never matter, and capitals matter only when an accepted answer contains one. The first `=` line is the one shown to the reader. The `>` line is optional.
+
 Add new quiz questions at the end of a quiz. Saved review cards refer to a question by its position.
+
+## Test
+
+```bash
+npm test                     # unit tests and content check, nothing to install
+node tests/content.mjs --strict   # also fails if the right option is too often the longest
+npm run smoke                # opens every page in a browser
+```
+
+The browser test needs Playwright, which is not part of the repository: `npm install --no-save playwright && npx playwright install chromium`. GitHub runs all of these except `--strict` on every push and pull request.
+
+## Saved data
+
+`KEYS` in `js/store.js` lists everything the site saves, and how each value is checked. Reading, export, import and erase all use it, so a new key only needs adding there. If a key changes meaning, raise `VERSION` and add a step to `upgrade()`.
 
 ## Add another course
 

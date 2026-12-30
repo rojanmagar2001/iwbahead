@@ -1,5 +1,6 @@
 // A small Markdown reader with the extra blocks lessons use. See README.md for the format.
 import { esc, icon, slug } from './dom.js';
+import { parseQuiz } from './questions.js';
 
 let link = (href) => href;
 export const setLinker = (fn) => { link = fn; };
@@ -94,10 +95,10 @@ const split = (buf) => {
 
 function custom(name, arg, buf, ctx) {
   if (name === 'widget') return `<div class="lab" data-widget="${esc(arg)}"></div>`;
-  if (name === 'quiz') { ctx.quiz.push(...parseQuiz(buf)); return '<div data-quiz></div>'; }
+  if (name === 'quiz') { ctx.quiz.push(...parseQuiz(buf, ctx.report)); return '<div data-quiz></div>'; }
   if (name === 'predict') {
     const [q, a] = split(buf);
-    const id = `p${ctx.n++}`;
+    const id = `p${ctx.predicts++}`;
     return `<section class="predict" aria-label="Predict first"><h3 class="box-h">Predict first</h3>${blocks(q, ctx)}
       <label for="${id}">Your guess</label><textarea id="${id}" rows="2" placeholder="A rough answer is enough."></textarea>
       <button type="button" class="btn" data-reveal="${id}-a" aria-expanded="false">Compare with the answer</button>
@@ -109,7 +110,8 @@ function custom(name, arg, buf, ctx) {
   }
   if (name === 'debate') return `<section class="debate"><h3 class="box-h">Engineers disagree: ${inline(arg)}</h3>${blocks(buf, ctx)}</section>`;
   if (name === 'try') {
-    const id = `t${ctx.n++}`;
+    // Ticked steps are saved under this id, so it must not depend on other blocks.
+    const id = `t${ctx.tries++}`;
     const steps = [];
     // Each numbered step may be followed by indented-free blocks such as code.
     for (const l of buf) { if (/^\d+\. /.test(l)) steps.push([l.replace(/^\d+\. /, '')]); else if (steps.length) steps.at(-1).push(l); }
@@ -118,18 +120,9 @@ function custom(name, arg, buf, ctx) {
   throw new Error(`Unknown block :::${name}`);
 }
 
-export function parseQuiz(buf) {
-  const qs = [];
-  for (const l of buf) {
-    if (l.startsWith('? ')) qs.push({ q: l.slice(2), options: [], why: '' });
-    else if (/^[-+] /.test(l)) qs.at(-1).options.push({ text: l.slice(2), right: l[0] === '+' });
-    else if (l.startsWith('> ')) qs.at(-1).why = l.slice(2);
-  }
-  return qs;
-}
-
-export function render(src) {
-  const ctx = { toc: [], quiz: [], n: 0 };
+// Returns { html, toc, quiz }. Mistakes in quiz blocks go to report(message).
+export function render(src, report) {
+  const ctx = { toc: [], quiz: [], predicts: 0, tries: 0, report };
   const html = blocks(src.replace(/\r/g, '').split('\n'), ctx);
   return { html, toc: ctx.toc, quiz: ctx.quiz };
 }
