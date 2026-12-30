@@ -85,19 +85,25 @@ The status line usually names the reason. Look for the `code=` part:
 
 :::quiz
 ? What does systemctl enable do on its own?
-- Starts the service now
-+ Makes it start at boot
-- Reloads its config
+- Starts the service now, but not at boot
++ Makes it start at boot, but does not start it now
+- Starts the service now and at every boot
 > Add --now to do both.
 ? status=203/EXEC means:
-- The port is in use
+- The program started but its port was in use
 + systemd could not run the program file
-- The program ran out of memory
+- The program ran and returned an error
 > Check the path, the execute permission and the #! line.
 ? Why set User= on a service?
 + A break-in through the service gets that user's rights and not root's
-- It runs faster
-- systemd requires it
+- Only that user is then able to start, stop or restart the service
+- systemd refuses to start a service at boot unless it names a user
 > Without it, a system service runs as root.
+? You edited `/etc/systemd/system/shop.service`. Which command makes systemd read the changed unit file, before you restart the service?
+= systemctl daemon-reload
+= sudo systemctl daemon-reload
+> Without it, a restart uses the old version of the unit. `systemctl reload` is different: it asks the program to reread its own config.
+? A service is down, and its status says "start request repeated too quickly". What happened, and what do you do?
+~ The service failed several times in a short time, so systemd stopped trying. Find the real cause first, with `journalctl -u` and the `code=` part of the status, and fix it. Then run `systemctl reset-failed` and start it again.
+> The message describes systemd giving up. The reason for the crashes is further up in the journal.
 :::
-

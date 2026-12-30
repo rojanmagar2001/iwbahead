@@ -72,7 +72,7 @@ Services for this are called *dead man's switches* or heartbeat checks.
 
 ## Clocks
 
-Keep servers on UTC. In a zone with daylight saving, a job at 02:30 is skipped once a year and may run twice on another night.
+Keep servers on UTC. In a zone with daylight saving, a job at 02:30 can be skipped on one night of the year and run twice on another.
 
 :::try Prove the overlap
 1. Write a script that logs "start", sleeps 90 seconds, and logs "end".
@@ -83,19 +83,25 @@ Keep servers on UTC. In a zone with daylight saving, a job at 02:30 is skipped o
 
 :::quiz
 ? When does 0 9 * * 1-5 run?
-- Every hour from 1 to 5
+- At 09:00, on the 1st to 5th of each month
 + At 09:00, Monday to Friday
-- On the 1st to 5th of each month
+- At 09:00, January to May
 > The last field is the day of the week.
 ? The best alarm for a nightly backup is:
-- An email when it fails
+- An email from the job each time it ends with an error
 + An alert when no success has been reported for 26 hours
-- A person checking on Fridays
+- A weekly check that the log holds no error lines
 > It also catches the job that never started.
 ? A script runs by hand but cron says "command not found". Why?
 + Cron uses a much shorter PATH
-- Cron cannot run scripts
-- The script is too long
-> Use full paths, or set PATH at the top of the script.
+- Cron runs jobs without any user
+- The script is not executable
+> Use full paths, or set PATH at the top of the script. A script that is not executable gives "Permission denied".
+? Write the five cron fields for a job that runs at 03:45 every day. Give only the five fields.
+= 45 3 * * *
+= 45 03 * * *
+> Minute comes first, then hour. The three stars mean every day of the month, every month and every day of the week.
+? A cleanup job runs from cron every five minutes, and sometimes takes twelve. What goes wrong, and how do you prevent it?
+~ Cron starts the next run anyway, so two or three copies run at once and slow each other down. Put `flock -n` in front of the command, so a new run gives up while the old one holds the lock. A systemd timer also works, because it does not start a service that is still running.
+> Decide what should happen when a job runs long, before it does.
 :::
-

@@ -59,13 +59,21 @@ This course takes the second side. If you need a job quickly, study the cloud tr
 :::quiz
 ? A web page shows an error. Which layer holds the cause?
 - The application, because that is where the error appears
-- The network, because it connects everything
+- The network, because every request has to cross it
 + It could be any layer, so you need evidence
 > Symptoms surface at the top. A full disk, a blocked port and a code bug can all produce the same error page.
 ? Why does this course ask you to guess before reading?
-- To grade you
+- Your guess decides which quiz questions come back on the Review page
 + A guess that gets corrected is easier to remember than an answer you only read
-- To make lessons longer
+- Your first guess is usually right, so it shows which lessons you can safely skip
 > Trying to recall or work out an answer, then checking it, is one of the better supported findings in learning research.
+? A web app has no bugs and its server is healthy, but a firewall rule blocks its port. Which of the five layers holds the cause?
+= network
+= the network
+= network layer
+= the network layer
+> The symptom shows in the application, but firewalls, DNS and routing belong to the network layer. The layer tells you which tools to reach for.
+? A friend wants to memorise 300 commands before trying to fix anything. What would you tell them, and why?
+~ Learn how the layers connect first, and look up commands when you need them. The few you use often will stick by themselves. A clear picture of the system tells you what to look up, and a list of commands does not.
+> Faults rarely name a command. They show a symptom, and you need the picture to work out where to look.
 :::
-

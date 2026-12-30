@@ -65,17 +65,24 @@ UUID=does-not-exist  /data  ext4  defaults  0  2
 ? A machine drops to emergency mode after someone added a disk. What do you check first?
 - The firmware boot order
 + /etc/fstab
-- The GRUB password
-> systemd waits for every filesystem in fstab. A missing one without nofail stops the boot.
+- The GRUB configuration
+> systemd waits for every filesystem in fstab. A missing one without nofail stops the boot. Firmware and GRUB had already done their part.
 ? What is process 1 on most Linux servers?
 - The kernel
-- bash
+- GRUB
 + systemd
 > The kernel starts it, and it starts everything else. If process 1 dies, the kernel panics.
 ? You want the errors from before last night's crash. Which command?
 + journalctl -b -1 -p err
-- journalctl -f
-- dmesg
-> dmesg only covers the current boot, and -f follows new messages.
+- journalctl -b 0 -p err
+- dmesg --level=err
+> -b -1 is one boot ago. -b 0 is the current boot, and dmesg only covers the current boot too.
+? A server took 50 seconds to start. Which command lists its units by how long each took to start, slowest first?
+= systemd-analyze blame
+= sudo systemd-analyze blame
+= systemd-analyze blame --no-pager
+> Plain systemd-analyze gives the total for each stage. Adding blame shows which unit used the time.
+? A server stops at a `grub rescue>` prompt. Which stages worked, which did not, and where do you look?
+~ The firmware worked, because it found the disk and started the bootloader. GRUB cannot find the rest of its files, so the kernel never loaded. Look for a missing or moved boot partition, and not at services or /etc/fstab.
+> Each stage hands over to the next, so the place where the boot stops rules out everything before and after it.
 :::
-

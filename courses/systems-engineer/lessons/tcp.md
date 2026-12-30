@@ -56,24 +56,34 @@ Run `tcpdump` on the server while you connect from the client. If you see SYN ar
 2. In another: `curl -s http://example.com > /dev/null`
 3. Find `[S]`, `[S.]` and `[.]`. Those are SYN, SYN-ACK and ACK.
 4. Find the `[F.]` packets at the end. Who closed first?
-5. Try `curl http://localhost:9` and look for `[R.]`, the reset that means "refused".
+5. Restart the capture with `port 9`, run `curl http://localhost:9` and look for `[R.]`, the reset that means "refused".
 :::
 
 :::quiz
 ? "Connection refused" tells you:
-- A firewall is dropping packets
+- A firewall on the way is silently dropping your packets
 + The machine is reachable and nothing accepts on that port
-- DNS failed
-> Some firewalls are set to reject with a reset, but the usual cause is that nothing is listening there.
+- The name could not be turned into an address
+> A silent drop gives a timeout. Some firewalls are set to reject with a reset, but the usual cause is that nothing is listening there.
 ? A database listens on 127.0.0.1:5432. Another server tries to connect. Result?
 + Refused, because it only accepts local connections
-- It works if the password is right
-- A DNS error
+- It connects, as long as the user and password are right
+- It hangs, because the database ignores unknown addresses
 > Nothing is listening on the machine's outside address. Change listen_addresses, then restrict access with a firewall.
 ? Why does DNS mostly use UDP?
-- It is encrypted
+- UDP resends a lost question faster than TCP
 + One small question and one small answer do not need a connection
-- TCP cannot carry names
+- UDP checks that the answer comes from the real server
 > DNS falls back to TCP when an answer is too large.
+? The number of connections in one TCP state keeps growing. The other side has hung up, and your program never closed its end. Which state is it?
+= CLOSE_WAIT
+= CLOSE-WAIT
+= CLOSE WAIT
+= close_wait
+= close-wait
+= close wait
+> It is a bug in the program. TIME_WAIT is different: it is normal, and it goes away after about a minute.
+? A client times out. You run `tcpdump` on the server while it tries again. What do you conclude if you see SYN packets with no reply, and what if you see nothing?
+~ SYN with no reply means the packets reach the server, so look there first: its own firewall is probably dropping them. Seeing nothing means the packets die on the way, so check routes, the address and any firewall in between.
+> One capture on the server splits the problem in half: the path to it, or the server itself.
 :::
-

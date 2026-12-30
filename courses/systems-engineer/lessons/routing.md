@@ -78,19 +78,26 @@ Most companies are somewhere between. If you had one week, which internal servic
 
 :::quiz
 ? Routes exist for 10.0.0.0/8 and 10.1.2.0/24. Which one does 10.1.2.9 use?
-- The /8, because it is bigger
+- The /8, because it covers more addresses
 + The /24, because it is more specific
-- Both, in turn
+- Both in turn, to share the load
 > The longest matching prefix wins.
 ? Machine A sends to B. B receives it, but A never gets the answer. Check:
-- A's DNS
+- A's route to B, since the reply uses the same path
 + B's route back to A, and firewalls on the return path
-- The MX record
+- A's DNS, since B's name has to match its address
 > Replies are routed on their own. tcpdump on B shows whether it answers.
 ? mtr shows 60% loss at hop 4 and 0% at hops 5 to 9. What does it mean?
 + Hop 4 limits its own replies. Traffic is fine
-- Hop 4 is broken
-- Hops 5 to 9 are fake
+- Hop 4 drops 60% of all traffic passing through it
+- Hops 5 to 9 resend what was lost at hop 4
 > If hop 4 really dropped packets, everything behind it would show loss as well.
+? One word: what do you call a firewall that remembers connections, so replies to a permitted request are let through automatically?
+= stateful
+= a stateful firewall
+= stateful firewall
+> AWS security groups work this way. Network ACLs are stateless, so there you must allow the replies too.
+? You are connected over SSH and about to run `ufw enable` on a remote server with "deny incoming" as the default. What do you do first, and why?
+~ Add a rule that allows SSH from your own address, or you lock yourself out as soon as you lose this session. Also schedule an undo, such as `ufw disable` in five minutes with at, and cancel it once a new login works.
+> Test with a second connection before you close the first one or cancel the undo.
 :::
-

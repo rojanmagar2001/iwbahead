@@ -56,13 +56,24 @@ A common middle way is automatic *security* updates only, spread over days so no
 
 :::quiz
 ? A scanner says your OpenSSH version is vulnerable. The server is a patched Debian stable. What first?
-- Compile the newest version yourself
+- Compile the newest version yourself, since Debian's is too old
 + Check whether Debian backported the fix to your package version
-- Ignore scanners
+- Add the testing repository, since stable gets no security fixes
 > Distributions fix old versions in place, so the upstream version number misleads.
 ? You upgraded OpenSSL. Are running services now safe?
-- Yes, immediately
+- Yes, because the new library replaces the one in memory
 + Not until they restart, because they still hold the old library
-- Only after a full reinstall
+- Not until each one is reinstalled against the new library
 > The old library stays in memory. needrestart shows who is using it.
+? On Debian or Ubuntu, which `dpkg` command tells you which package owns the file `/usr/bin/ssh`?
+= dpkg -S /usr/bin/ssh
+= dpkg --search /usr/bin/ssh
+= sudo dpkg -S /usr/bin/ssh
+= sudo dpkg --search /usr/bin/ssh
+= dpkg-query -S /usr/bin/ssh
+= dpkg-query --search /usr/bin/ssh
+> -S goes from a file to its package. -L goes the other way and lists the files in a package. On Fedora and RHEL, use rpm -qf.
+? Twenty web servers need this month's updates. How do you roll them out without taking the site down?
+~ Read what will change, and try it on a test machine or one server. Watch the graphs for a while, then continue in batches. Restart the services or machines that still use old libraries or an old kernel.
+> A bad update then hurts one server and not twenty. Without the restarts, the fix is on disk but not in use.
 :::

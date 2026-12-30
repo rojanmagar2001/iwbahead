@@ -65,19 +65,25 @@ A file called `my file.txt` breaks `rm $f` and works with `rm "$f"`. Put double 
 
 :::quiz
 ? What does cmd1 && cmd2 do?
-- Runs both at the same time
+- Runs cmd2 after cmd1, whatever the result
 + Runs cmd2 only if cmd1 succeeded
 - Sends the output of cmd1 to cmd2
-> Success means exit code 0. Use | to send output, and & to run in the background.
+> Success means exit code 0. Use ; to run both whatever happens, | to send output, and & to run in the background.
 ? Which one keeps errors out of the file but shows them on screen?
 + cmd > out.txt
 - cmd > out.txt 2>&1
 - cmd 2> out.txt
 > A plain > only redirects stream 1. Errors on stream 2 still reach the terminal.
 ? f="my file.txt". Why is rm $f dangerous?
-- rm cannot delete text files
+- The space ends the command, so f is never read
 + The shell splits it into two names: my and file.txt
-- $f is always empty
+- The shell expands it to every name that starts with my
 > It would delete a file called "my" if there were one. Quote it: rm "$f".
+? Which operator sends a command's output to the end of a file, and keeps what the file already holds?
+= >>
+= 1>>
+> A single > empties the file before the command even starts. That is an easy way to lose a log.
+? `sudo echo "x" > /etc/file` fails with "Permission denied". Explain why, and give a version that works.
+~ Your own shell opens /etc/file for the redirect before sudo starts, so the write is done without root rights. Only echo runs as root. Use `echo "x" | sudo tee /etc/file`, where the program that opens the file runs as root.
+> The shell handles redirects, quotes and patterns before the command sees anything. Many shell surprises come from that order.
 :::
-

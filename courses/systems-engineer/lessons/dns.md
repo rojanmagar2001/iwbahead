@@ -70,17 +70,29 @@ Compare them. If the source is right and the resolver is old, wait. If the sourc
 ? You must switch servers on Friday. The TTL is 86400. When do you lower it?
 - Friday, just before the switch
 + Thursday at the latest, a full day ahead
-- It does not matter
+- Friday, after the switch, so that caches reload
 > 86400 seconds is a day. Resolvers may hold the old record, with its old TTL, for that long.
 ? dig shows the right address, but the app connects to the old one. What is likely?
-- The root servers are down
+- The resolver still holds the old record until its TTL ends
 + The app or /etc/hosts holds an old answer
-- The TTL is negative
+- The change has not reached the root servers yet
 > dig bypasses the local lookup path. Use getent to see what programs get.
 ? Which record cannot exist at the top of a domain, such as example.com itself?
-- A
+- A or AAAA
 - MX
 + CNAME
 > The top must hold NS and SOA records, and a CNAME cannot share a name. Some providers offer ALIAS or flattening instead.
+? Which `dig` command follows the lookup of `shop.example` step by step, starting at the root servers?
+= dig +trace shop.example
+= dig shop.example +trace
+= dig +trace shop.example.
+= dig shop.example. +trace
+= dig +trace shop.example A
+= dig +trace A shop.example
+= dig shop.example A +trace
+= dig A shop.example +trace
+> It asks each level in turn and skips your resolver's stored answer, so you see where the chain breaks.
+? A colleague says a DNS change "has not propagated yet". What is really happening, and how can you check?
+~ Nothing is pushed out. Resolvers that stored the old answer keep it until its TTL runs out, and others already get the new one. Ask the authoritative server with `dig @`, then ask the resolver, and compare the answers and the TTL left.
+> If the source is right, you only have to wait. If the source is wrong, waiting will not help.
 :::
-

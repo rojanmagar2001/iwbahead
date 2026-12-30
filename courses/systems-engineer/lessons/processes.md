@@ -75,19 +75,26 @@ Most people land on a small swap plus an alert when it is in active use. A lapto
 
 :::quiz
 ? Load average is 30 on 8 cores, and CPUs are 90% idle. What is likely?
-- A CPU-heavy process
+- One busy process that needs more CPU time
 + Threads waiting on slow disk or network storage
-- Too many sleeping processes
+- Hundreds of sleeping processes that add to the load
 > Linux counts uninterruptible waits in the load. Ordinary sleeping processes are not counted.
 ? A service vanished overnight and its log has no error. Where next?
 + The kernel log, for the OOM killer
-- The DNS server
-- The user's browser history
+- The unit file, for a wrong path in ExecStart
+- The list of zombies, for the lost process
 > SIGKILL gives a program no chance to log anything. The kernel records it.
 ? Why try plain kill before kill -9?
-- It is faster
+- kill -9 leaves a zombie that stays until a reboot
 + The program can finish writing and close its files
-- kill -9 needs a reboot afterwards
+- Plain kill frees the memory and kill -9 does not
 > SIGTERM can be handled by the program. SIGKILL cannot.
+? Which column of `free -h` estimates how much memory new programs could use without swapping?
+= available
+= the available column
+= avail
+> A low "free" number is normal, because Linux uses spare memory as file cache. It gives that back when programs need it.
+? `ps` shows one process in state D and another in state Z. `kill -9` removes neither. Why, and what do you fix in each case?
+~ D is an uninterruptible wait, usually on a disk or network filesystem, so the kill only takes effect when the wait ends: fix the storage. Z has already finished, and only its entry is left until its parent collects the exit code: fix or restart the parent.
+> The state letter tells you where the real problem is. In both cases it is outside the process you tried to kill.
 :::
-
