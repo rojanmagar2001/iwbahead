@@ -89,19 +89,30 @@ CREATE TABLE orders AS SELECT g AS id, (random()*100000)::int AS customer_id, no
 
 :::quiz
 ? EXPLAIN shows Seq Scan, with "Rows Removed by Filter: 8,000,000". What do you do?
-- Add memory
+- Allow more connections, so that the work is shared
 + Consider an index on the filtered column
-- Add a replica
-> The database read 8 million rows to throw them away.
+- Move the query to a replica
+> The database read 8 million rows to throw them away. A replica would do the same.
 ? 30 servers with a pool of 10 each, and a limit of 200 connections. What happens under load?
 + Some servers cannot connect
-- Nothing, pools are shared
-- Queries get faster
+- PostgreSQL queues the extra connections until others close
+- PostgreSQL raises the limit as long as it has free memory
 > 30 times 10 is 300. Shrink the pools or add a pooler.
 ? What is the cost of synchronous replication?
-- Lost data
-+ Every write waits for the replica
-- Reads stop working
+- The newest data is lost if the main server dies
++ Every write waits until a replica has confirmed it
+- The replica can no longer answer reads
 > You pay in write latency for not losing committed data.
+? In PostgreSQL, what do you write in front of a `SELECT` to run it and see the plan with the time each step really took?
+= explain analyze
+= explain (analyze)
+= explain analyse
+= explain (analyze, buffers)
+= explain (analyze true)
+= explain (analyze on)
+> Without `ANALYZE`, `EXPLAIN` only shows estimates and does not run the query.
+? Someone changes their profile name and the page reloads with the old one. A few seconds later it is right. The app reads from an asynchronous replica. Explain the bug and give a fix.
+~ The write went to the main server, and the replica had not received it yet when the page was read. This is replica lag. Read from the main server just after a write.
+> Key points: an asynchronous replica is always a little behind, and a user's own fresh writes need the main server.
 :::
 

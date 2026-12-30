@@ -66,19 +66,38 @@ You can often do both: take one broken server out of the pool, keep it for study
 
 :::quiz
 ? Which is the most useful problem statement?
-- The API is slow
+- The API has been slow since the deploy, so the new version must have a bug
 + POST /orders has taken over 5 s for EU users since 09:10. GET is fine
-- Customers are angry
-> It already tells you where not to look.
+- The API is slow for many customers, and support gets more calls every hour
+> It already tells you where not to look, and does not mix in a theory.
 ? You have three theories. What do you do first?
-- Fix all three at once
+- Apply all three fixes, then undo them one at a time
 + Run the cheap check that separates them
-- Pick your favourite
+- Test the one that was right last time
 > A good test gives a different result for each theory.
 ? The proxy returns 502. curl to the app on its own port works. Where is the fault?
-- In the app
+- In the app, because a 502 means it has crashed
 + Between the proxy and the app, or in the proxy's settings
-- In the visitor's browser
+- Between the visitor and the proxy
 > You cut the system in half and cleared one side.
+? A program disappeared overnight, and its own log says nothing. Write a command that prints the kernel's messages, where an OOM kill would show up.
+= dmesg -T
+= sudo dmesg -T
+= dmesg
+= sudo dmesg
+= dmesg -T | tail
+= sudo dmesg -T | tail
+= dmesg | tail
+= sudo dmesg | tail
+= dmesg --ctime
+= sudo dmesg --ctime
+= journalctl -k
+= sudo journalctl -k
+= journalctl --dmesg
+= sudo journalctl --dmesg
+> The kernel kills with SIGKILL, so the program gets no chance to log anything. `-T` prints readable times.
+? You deployed at 13:55. Since 14:02, checkout returns 502 for everyone. You do not know the cause yet. What do you do first, and what do you do about the evidence?
+~ Roll back, because users are waiting and most outages follow a change. Before that, take 30 seconds to save logs and process state, or keep one broken server out of the pool. Then look for the cause.
+> Key points: reduce the harm before you know the cause, suspect the latest change, and keep evidence.
 :::
 

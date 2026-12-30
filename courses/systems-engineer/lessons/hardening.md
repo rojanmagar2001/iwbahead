@@ -73,19 +73,28 @@ Only scan machines that belong to you.
 
 :::quiz
 ? Which gives the most protection for the least effort?
-- Renaming the root account
+- Moving SSH to a port above 1024
 + Closing ports that need not be open
-- A longer login banner
+- Applying every rule of a security benchmark
 > A service nobody can reach cannot be attacked directly.
 ? Why send logs to another machine?
-- It saves disk space
+- Local logs are lost each time the server restarts
 + An attacker with control of the server can erase local logs
-- They are easier to read
+- It stops an attacker from reading them on the way
 > It also helps when the server is simply dead.
 ? A server has been broken into. You found and deleted the malware. Is that enough?
-- Yes
+- Yes, if a second scan finds nothing
 + No. Rebuild it and change its secrets
-- Yes, after a reboot
+- Yes, once all updates are installed
 > You found what you found. There may be another way back in.
+? `ss -tulnp` shows Redis on `0.0.0.0:6379`. Only programs on the same server use it. Which IPv4 address should it listen on?
+= 127.0.0.1
+= 127.0.0.1:6379
+= localhost
+= localhost:6379
+> `0.0.0.0` means every interface, so the internet may reach it. `127.0.0.1` can be reached only from the machine itself.
+? An attacker takes over your web app. It runs as its own user, with the systemd settings from this lesson. What can they not do, what can they still do, and what does defence in depth mean here?
+~ They cannot change system files, read home folders or gain more rights. They can still read what the app can read, such as its database password, and connect to whatever the server can reach. Defence in depth means that each next step is blocked by another layer, such as a firewall or a database user with few rights.
+> Key points: limits contain the damage and do not remove it, so ask what this machine can reach.
 :::
 

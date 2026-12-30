@@ -60,19 +60,29 @@ Accountability can mean giving a full account and owning the repair. Someone who
 
 :::quiz
 ? What should the incident lead avoid?
-- Asking questions
+- Asking the others what they see
 + Debugging the problem themselves
-- Assigning tasks
+- Handing the lead to someone else
 > The moment they go into detail, nobody has the overview.
 ? Which is the best action item?
-- Engineers should double-check commands
-+ Add a confirmation with the table name to production deletes. Priya, 14 March
-- Improve monitoring
+- Everyone double-checks delete commands on production from now on. Whole team, today
++ Make production deletes ask for the table name. Priya, 14 March
+- Look into better monitoring for the database. Operations, next quarter
 > It changes the system, has an owner, and can be checked.
 ? You have no news, and promised an update at 14:30. At 14:30 you:
 + Say you are still working on it, and when the next update comes
-- Wait until you know more
-- Post the stack trace
-> Silence makes people assume the worst, and fills your support inbox.
+- Wait until you know more, so that you do not repeat yourself
+- Share your best guess at the cause, so that people see progress
+> Silence makes people assume the worst, and fills your support inbox. A wrong guess has to be taken back.
+? A postmortem asks what made a mistake possible, and does not look for someone to punish. Which one word describes this kind of postmortem?
+= blameless
+= blame-free
+= blamefree
+= a blameless postmortem
+= blameless postmortem
+> People who fear punishment hide what happened, and then nobody can fix the system.
+? It is 14:10. Checkout has failed for some customers since 14:02, and you do not know why. Write the first message to customers.
+~ "Since 14:02, checkout is failing for some customers. We are working on it. Next update at 14:30."
+> Key points: who is affected and how, no guess at the cause, and a time for the next update that you keep.
 :::
 

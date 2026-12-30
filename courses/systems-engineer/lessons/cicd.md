@@ -82,19 +82,25 @@ Your pipeline can change production, so whoever controls it does too. Give it sh
 
 :::quiz
 ? Why build the image only once?
-- It saves disk space
+- A registry keeps only one image for each commit
 + What reaches production is exactly what you tested
-- Registries limit uploads
+- Each environment then needs its own Dockerfile
 > A second build may pick up a different dependency.
 ? During a rolling release, a migration drops a column the old code reads. Result?
 + Servers still on the old version fail
-- Nothing, the new code is fine
-- The database refuses
+- Nothing fails, because the new code no longer reads the column
+- The database keeps the column until the old code has stopped
 > Remove a column only when no running version uses it.
 ? Which release method shows a fault to the fewest people?
 - Rolling
 - Blue-green
 + Canary
 > 1% of visitors meet it first, if your measurements are good enough to notice.
+? Every change that passes the tests goes to production by itself, with nobody pressing a button. What is this practice called, in two words?
+= continuous deployment
+> In continuous *delivery*, each result could be released at any time, but a person may still decide when.
+? You must rename a database column while old and new code run side by side. Describe the steps and why one step is not enough.
+~ Expand, then contract. Add the new column, write to both, copy the old data across, then release code that uses only the new one. Drop the old column days later, because a direct rename breaks whichever version expects the other name.
+> Key points: every change must suit both running versions, and the drop comes last.
 :::
 

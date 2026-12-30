@@ -64,18 +64,30 @@ Queues solve real problems, and hide others. The visitor sees "Done!" although n
 
 :::quiz
 ? A worker may receive the same message twice. The right response is to:
-- Find a queue that never does this
+- Confirm each message before starting work on it
 + Make processing safe to repeat
-- Ignore it
-> Record processed IDs, or use operations that give the same result when repeated.
+- Run only one worker, so that nothing is handed out twice
+> Record processed IDs, or use operations that give the same result when repeated. Confirming first loses the message if the worker crashes.
 ? Redis restarted and the database is at 100% CPU. What happened?
 + The cache is empty, so every request reaches the database
-- Redis is using the database's CPU
-- A DNS problem
+- Redis is copying all of its keys back from the database
+- The database is writing the lost keys to its log
 > Warm the cache gradually, or limit traffic while it fills.
 ? Best alert for a queue?
-- Length over 100
-+ Oldest message is older than people will accept
-- Any message at all
+- The queue has held over 100 messages for a minute
++ The oldest message has waited longer than people accept
+- The workers are busy more than 80% of the time
 > 10,000 messages cleared in a second is fine. Three stuck for an hour is not.
+? Some messages fail on every attempt. What do you call the separate queue you move them to, so that they are not retried forever?
+= dead letter queue
+= dead-letter queue
+= a dead letter queue
+= a dead-letter queue
+= dead letter
+= dead-letter
+= dlq
+> Look at what lands there. Each message is work that was not done.
+? The stored copy of your home page expires at noon, and 500 requests ask the database for the same data at once. What is this called, and how do you prevent it?
+~ It is a stampede. Let one request rebuild the page while the others get the old copy. Add jitter to lifetimes, so that many keys do not expire together.
+> Key points: only one rebuild at a time, and expiry spread out.
 :::

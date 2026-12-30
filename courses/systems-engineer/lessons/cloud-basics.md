@@ -68,19 +68,30 @@ Most companies are better off with one provider, several zones, and data stored 
 
 :::quiz
 ? What makes a subnet public?
-- Its name
+- A firewall rule that allows traffic from anywhere
 + A route to an internet gateway
-- Its size
-> The label is only for people. The route decides.
+- A NAT gateway for its machines
+> The label is only for people. The route decides. NAT lets machines reach out, and nobody in.
 ? A program on a virtual machine needs to read a bucket. Best way?
-- An access key in the config file
-+ A role attached to the machine
-- Make the bucket public
+- An access key in a file only the program can read
++ A role attached to the machine, with read access to the bucket
+- A public bucket with a name that is hard to guess
 > Role credentials are temporary and renewed automatically.
 ? Which is your job, on a rented virtual machine?
-- Replacing broken disks
+- Replacing disks that wear out in the host
 - Patching the hypervisor
 + Patching the operating system
 > The line moves with the service. With a managed database, the provider patches the system too.
+? An app must keep running when one data centre building loses power. In at least how many availability zones of a region must it run?
+= 2
+= two
+= 2 zones
+= two zones
+= at least 2
+= at least two
+> A zone is one failure area. Two machines in the same zone go down together. The machines that remain must also be able to carry the load.
+? You put a web app with a load balancer, app servers and a database in the cloud. What goes in public subnets, what goes in private ones, and how do the private machines download updates?
+~ Only the load balancer goes in the public subnets, next to the NAT gateway. The app servers and the database go in private subnets. They reach out through NAT, which lets nobody start a connection to them from the internet.
+> Key points: expose only the front door, and use NAT for outgoing traffic.
 :::
 

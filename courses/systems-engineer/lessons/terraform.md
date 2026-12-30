@@ -80,19 +80,30 @@ Copying is cheap and wrong abstractions are expensive. On the other hand, ten co
 
 :::quiz
 ? The plan shows -/+ next to your production database. What now?
-- Apply, it is only an update
-+ Stop. That deletes and recreates it
-- Run it twice
+- Apply. It changes the database in place, after a restart
++ Stop. That deletes the database and creates an empty one
+- Apply. Terraform moves the data to the new one first
 > Find which setting forces the replacement, marked in the plan as "forces replacement".
 ? Why keep state in a remote place with locking?
 + The team shares one truth, and two applies cannot run at once
-- It is faster
-- Terraform needs the internet
-> Two simultaneous applies can corrupt state or create duplicates.
+- Nobody can then change the resources by hand in the console
+- The passwords in it are then removed
+> Two simultaneous applies can corrupt state or create duplicates. The state is still secret, wherever it is.
 ? Someone fixed production by hand during an outage. What do you do afterwards?
-- Nothing, it works
+- Run apply, so that Terraform copies the fix into your code
 + Put the change in the code, then check that plan shows no differences
-- Delete the state file
+- Take the resource out of the state, so that Terraform cannot undo the fix
 > Otherwise the next apply undoes the fix.
+? You rename a resource in your code. Which kind of block tells Terraform that it is still the same resource, so that it does not delete the real one?
+= moved
+= moved block
+= a moved block
+= the moved block
+= moved {}
+= moved { }
+> It holds the old and the new address. Afterwards, `plan` should show nothing to destroy.
+? In a team, how should a change to the infrastructure travel from an idea to production? Say what protects you at each step.
+~ Someone opens a pull request, and the pipeline runs `plan` and posts the result. A colleague reviews it and looks for anything destroyed or replaced. After merging, the pipeline applies it, so nobody applies from a laptop.
+> Key points: the plan is visible, a second person reads it, and there is only one way in.
 :::
 

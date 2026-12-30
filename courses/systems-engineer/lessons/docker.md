@@ -75,19 +75,30 @@ Every layer is kept. Anyone with the image can open the earlier one. Pass build 
 
 :::quiz
 ? Why copy package.json before the rest of the code?
-- Docker requires it
+- Docker caches only the steps before the first full copy
 + The install step stays cached until dependencies change
-- It makes the image smaller
+- The packages then end up in a smaller layer
 > A changed layer forces every later step to run again.
 ? docker stop always takes exactly ten seconds. What does that tell you?
-- The disk is slow
+- The app uses the time to finish its open requests
 + The app does not react to SIGTERM and gets killed
-- The network is closing
+- Docker waits ten seconds before it sends a signal
 > Check for the shell form of CMD, then for a missing signal handler.
 ? Where should database files live?
-+ In a volume
-- In the image
-- In the container's own filesystem
++ In a volume, outside the container
+- In the image, so they ship with it
+- In the container, which keeps them when you upgrade
 > Images are read-only templates, and a container's own files vanish with it.
+? An app in a container listens on port 3000. Write the `docker run` option that publishes it on port 8080 of the host, so that only the host itself can reach it.
+= -p 127.0.0.1:8080:3000
+= --publish 127.0.0.1:8080:3000
+= --publish=127.0.0.1:8080:3000
+= -p 127.0.0.1:8080:3000/tcp
+= --publish 127.0.0.1:8080:3000/tcp
+= docker run -p 127.0.0.1:8080:3000
+> The order is address, host port, container port. Without the address, Docker opens the port on every interface and goes around `ufw`.
+? A Dockerfile copies in a file with an access token, installs packages, and deletes the file in a later step. You have pushed the image. Is the token safe? What do you do?
+~ No. The earlier layer still holds the file, and anyone with the image can open it. Change the token, then pass it with `RUN --mount=type=secret`, which leaves nothing in the image.
+> Key points: every layer is kept, the token counts as leaked, and build secrets have their own mount.
 :::
 

@@ -74,14 +74,25 @@ Put a team name on every resource. A cost that belongs to nobody never shrinks.
 - 300
 > Little's law: 300 times 0.2.
 ? CPU is 30%, the database pool is always full, and requests queue. What do you do first?
-- Add web servers
+- Add web servers to share the queue
 + Find what holds connections so long
-- Buy a faster CPU
+- Wait, because the CPU still has plenty of room
 > The pool is the bottleneck. More web servers only make the queue longer.
 ? Why plan to run at 65% and not 95%?
 + Waiting time rises steeply near full load, and you need room for a failure
-- Servers overheat
-- Clouds forbid it
+- Above 80%, the operating system starts to turn requests away
+- Response time grows evenly with load, so 65% is about a third faster
 > At 95%, one small burst creates a long queue.
+? In the simplest queue model, a request needs 20 ms of work and the server is 90% busy. How many milliseconds does the request take on average, with waiting?
+= 200
+= 200 ms
+= 200ms
+= 200 milliseconds
+= 0.2 s
+= 0.2 seconds
+> 20 ÷ (1 − 0.9) = 200. At 50% busy it would be 40 ms.
+? A big sale is in two weeks. How do you find out whether your service can take the traffic?
+~ Estimate the peak and not the average. Load test a copy of production with realistic data, raising the load in steps until latency bends. Find which resource ran out, and compare that limit with the peak you expect.
+> Key points: design for the peak, raise load in steps, and name the bottleneck.
 :::
 

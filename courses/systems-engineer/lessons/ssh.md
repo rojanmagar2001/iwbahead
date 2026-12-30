@@ -93,14 +93,33 @@ Many teams allow it but treat each login as a signal: recorded, rare, and follow
 - known_hosts
 > The one without .pub is the private key.
 ? You changed sshd_config on a remote server. What next?
-- Reboot and hope
-+ Test with sshd -t, reload, then log in from a second window before closing the first
-- Close the session to apply it
-> Existing sessions survive a reload, so you can still repair a mistake.
+- Reload, then log out and in again to see if it works
++ Test with sshd -t, reload, then log in from a second window
+- Reboot, because open sessions block the new settings
+> Keep the first window open until the new login works. Existing sessions survive a reload, so you can still repair a mistake.
 ? Why is ProxyJump safer than agent forwarding?
-- It is faster
+- It stores your key on the bastion in encrypted form
 + The bastion never gets the use of your key
-- It needs no key
+- The bastion checks your key for you
 > With forwarding, root on the bastion can use your agent while you are connected.
+? The web page on port 80 of `web.internal` can be reached only from `bastion`. Write the `ssh` command that makes it available on port 8080 of your own laptop.
+= ssh -N -L 8080:web.internal:80 bastion
+= ssh -L 8080:web.internal:80 bastion
+= ssh -L 8080:web.internal:80 -N bastion
+= ssh -NL 8080:web.internal:80 bastion
+= ssh bastion -L 8080:web.internal:80
+= ssh bastion -N -L 8080:web.internal:80
+= ssh bastion -L 8080:web.internal:80 -N
+= ssh -fN -L 8080:web.internal:80 bastion
+= ssh -f -N -L 8080:web.internal:80 bastion
+= ssh -fNL 8080:web.internal:80 bastion
+= ssh -N -L localhost:8080:web.internal:80 bastion
+= ssh -L localhost:8080:web.internal:80 bastion
+= ssh -N -L 127.0.0.1:8080:web.internal:80 bastion
+= ssh -L 127.0.0.1:8080:web.internal:80 bastion
+> The order is your port, then the target as the bastion sees it. `-N` means no shell, only the tunnel.
+? You connect to a server you use every day, and SSH says REMOTE HOST IDENTIFICATION HAS CHANGED. What could it mean, and what do you do?
+~ Either the server was rebuilt and has a new host key, or someone is in between and pretends to be it. Do not go on yet. Ask whoever runs the server or compare the fingerprint another way, and only then remove the old line.
+> Key points: two possible reasons, and you find out which before you remove the old line.
 :::
 

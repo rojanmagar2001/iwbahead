@@ -80,19 +80,29 @@ A common approach is to keep all errors, a sample of the successes, and short li
 
 :::quiz
 ? Which alert deserves to wake someone?
-- CPU above 85% for five minutes
+- CPU on all web servers above 85% for five minutes
 + 3% of payments failing for five minutes
-- A nightly report took longer than usual
+- The nightly backup taking longer than usual
 > It affects users, needs action now, and is not explained by load alone.
 ? You want to know which of eight services made one request slow. Use:
-- A metric
-+ A trace
-- The average latency
+- The p99 latency of each service
++ A trace of that one request
+- The error log of each service
 > A trace shows the time spent in each service for that request.
 ? Why not use user_id as a metric label?
 + Every user creates new series, and the store can run out of memory
-- Labels must be numbers
-- It is slower to type
+- Prometheus accepts only labels that have a number as their value
+- The same request would then be counted once for each user
 > This is called high cardinality.
+? The counter is `http_requests_total`. Write the PromQL query for requests per second, added up over all servers and averaged over the last 5 minutes.
+= sum(rate(http_requests_total[5m]))
+= sum (rate(http_requests_total[5m]))
+= sum(rate(http_requests_total[5m] ))
+= sum( rate(http_requests_total[5m]) )
+= sum(rate(http_requests_total[300s]))
+> `rate` turns a growing counter into a speed. Take the rate first and then the sum, so that a restarted server does not spoil the result.
+? An alert says "disk above 80%" most weeks, and nobody does anything about it. What is wrong with it, and what would you use?
+~ People learn to ignore an alert that needs no action, and a fixed level does not say when the disk will be full. Alert on the trend, such as "full within 24 hours". Then someone must act now, and knows why.
+> Key points: every alert needs an action, and for things that fill up the trend matters more than the level.
 :::
 

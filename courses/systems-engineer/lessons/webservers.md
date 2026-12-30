@@ -81,19 +81,28 @@ That makes visitors wait longer for the same failure, and each waiting request h
 
 :::quiz
 ? The error log says "connect() failed (111: Connection refused) while connecting to upstream". So:
-- The visitor's network is down
+- The app is running, but takes too long to answer
 + Nothing is listening at the address in proxy_pass
-- The certificate expired
+- Nginx turned the visitor away because of a firewall rule
 > Check that the app runs, and on which port: ss -tlnp.
 ? Why reload and not restart?
-+ Existing connections are finished by the old workers
-- Reload is the only way to change ports
-- Restart deletes logs
++ The old workers finish the connections that are already open
+- A restart keeps the old settings until the machine reboots
+- A reload repairs small mistakes in the config
 > Also, a restart with a broken config leaves you with no server at all. Run nginx -t first in both cases.
 ? Your app logs show every visitor as 127.0.0.1. Fix?
-- Turn off Nginx
+- Make Nginx listen on the public address and not on 127.0.0.1
 + Send X-Forwarded-For and have the app trust it from the proxy
-- Change DNS
+- Send the Host header, so that the app learns which address the visitor has
 > The proxy is the one connecting. The header carries the original address.
+? The app is running, but does not answer before `proxy_read_timeout` ends. Which HTTP status code does Nginx send the visitor?
+= 504
+= 504 gateway timeout
+= 504 gateway time-out
+= http 504
+> 504 means the app was too slow. 502 means Nginx got no usable answer, usually because the app is stopped or crashed.
+? Your app sends every plain HTTP request to HTTPS. You put it behind Nginx, which handles TLS, and browsers now report too many redirects. Explain the loop and the fix.
+~ Nginx decrypts the request and passes it on as plain HTTP, so the app thinks the visitor used HTTP and redirects them again, forever. Send `X-Forwarded-Proto` from Nginx, and have the app trust that header when it comes from the proxy.
+> Key points: TLS ends at the proxy, and a header has to carry what was lost.
 :::
 

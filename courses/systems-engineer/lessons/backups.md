@@ -77,19 +77,32 @@ Most places have both kinds. Which of your machines would you *not* know how to 
 
 :::quiz
 ? The business can lose at most 15 minutes of data. Are nightly backups fine?
-- Yes, with 3-2-1
+- Yes, if a restore takes less than 15 minutes
 + No, you could lose up to 24 hours
-- Yes, if they are encrypted
-> You need continuous log archiving or something like it.
+- Yes, if you keep three copies
+> You need continuous log archiving or something like it. How long a restore takes is a different question, the RTO.
 ? An attacker gets your cloud administrator's login. Which backup survives?
-- The snapshots in the same account
-- The replica
+- Snapshots in the same account, as they are read-only
+- A replica in another region
 + A locked copy in a separate account
 > Anything the administrator can delete, the attacker can delete.
 ? How do you know a backup works?
-- The job returned 0
-- The file is the right size
-+ You restored it and checked the data
+- The job reported success, and no alert was sent
+- The checksum of the file is correct
++ You restored it to another machine and checked the data
 > The other two are good signs and nothing more.
+? `shop.dump` was made with `pg_dump -Fc`. Write the command that restores it into the empty database `shop_test`. You are already the right user on the database server.
+= pg_restore -d shop_test shop.dump
+= pg_restore --dbname=shop_test shop.dump
+= pg_restore --dbname shop_test shop.dump
+= pg_restore shop.dump -d shop_test
+= pg_restore shop.dump --dbname=shop_test
+= pg_restore shop.dump --dbname shop_test
+= pg_restore -d shop_test ./shop.dump
+= sudo -u postgres pg_restore -d shop_test shop.dump
+> The custom format is not plain SQL, so `psql` cannot read it. Restoring into a scratch database is also how you test a backup.
+? At 14:02 a faulty script deletes 10,000 orders. The database has RAID and a replica. Why does neither help, and what would bring the orders back?
+~ RAID and the replica both carry out the delete, so every copy has lost the rows. Restore a full backup and replay the write-ahead log up to just before 14:02. That is point-in-time recovery.
+> Key points: copies that follow every change also follow mistakes, and you need a backup plus the log.
 :::
 

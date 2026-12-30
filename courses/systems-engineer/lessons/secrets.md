@@ -71,18 +71,27 @@ If your error reporting sends the environment along, that decides it. Does yours
 
 :::quiz
 ? You committed a password an hour ago to a private repository. What do you do first?
-- Rewrite the history
+- Remove it from the history and force-push
 + Change the password
-- Tell people not to look
+- Check who has cloned the repository
 > Copies, forks and backups may exist. A changed password makes all of them worthless.
 ? Certbot renewed the certificate, but visitors see an expired one. Why?
 + The web server still has the old one in memory
-- DNS is cached
-- Browsers are slow
+- The new one has not spread through DNS yet
+- Browsers keep the old one until they are restarted
 > Reload it with a deploy hook.
 ? What is the strongest option for an app in the cloud?
 - A key in an environment variable
-- A key in an encrypted file
+- A key in an encrypted file, with the password elsewhere
 + A role that gives short-lived credentials
 > There is no lasting secret to steal.
+? Write the Certbot command that tests whether renewal works, without replacing any certificate.
+= sudo certbot renew --dry-run
+= certbot renew --dry-run
+= sudo certbot --dry-run renew
+= certbot --dry-run renew
+> Run it after each change to the firewall or the web server. It does not test whether the web server is reloaded afterwards.
+? Two apps use the same database password, and it has to change without downtime. How do you do it?
+~ Create a second login next to the old one, so that both work. Move both apps to the new one, and check the logs until nobody uses the old one. Then delete the old one.
+> Key points: two secrets that work at the same time, and proof that the old one is unused before you delete it.
 :::

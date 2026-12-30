@@ -71,19 +71,28 @@ The question is whose code you run. What would you do with a plugin that custome
 
 :::quiz
 ? What do all containers on a host share?
-- Their files
-+ The kernel
-- Their IP address
+- The process list
++ The host's kernel
+- One IP address
 > That is why they start quickly, and why a kernel bug affects all of them.
 ? Which feature stops one container from using all the memory?
 - Namespaces
 + Cgroups
-- Images
+- Layers
 > Namespaces hide things. Cgroups limit them.
 ? You need to run Windows software on a Linux server. Use:
 + A virtual machine
-- A container
-- A namespace
+- A container with a Windows base image
+- A container with full privileges on the host
 > It needs a Windows kernel, and containers use the host's.
+? You start a container with `docker run -d nginx`. Seen from inside the container, what is the process ID of its main program?
+= 1
+= pid 1
+= process 1
+= one
+> On the host, the same process has an ordinary, higher number. When process 1 ends, the container ends.
+? A colleague opens a shell in a running container, installs a tool and edits a config file to fix a fault. Why will this cause trouble, and what should they do?
+~ The changes live only in that container and are lost when it is removed or replaced. Change the image or its settings and start a new container from it. A container is a packaged process that you replace and do not patch.
+> Key points: changes are lost with the container, and the fix belongs in what you build it from.
 :::
 

@@ -60,18 +60,31 @@ If three servers each run at 60%, losing one leaves two at 90%. If each runs at 
 :::quiz
 ? Four servers run at 80% each. One dies. What load would the others need to carry?
 - 80%
-- 93%
+- 100%
 + 107%
 > 4 times 80 is 320, shared by 3. They cannot, so they fail too.
 ? Why keep the database out of the load balancer's health check?
-- It is slower to code
+- A balancer cannot check anything that does not speak HTTP
 + One shared fault would remove every server at once
-- Databases have no health
+- The checks would use up the database's connections
 > Watch the database separately, and alert on it.
 ? Users are logged out whenever a server restarts. Best fix?
-+ Store sessions outside the web servers
-- Never restart
-- Use round robin
-> Stateless servers can come and go without anyone noticing.
++ Keep sessions in a store that all servers share
+- Turn on sticky sessions in the balancer
+- Use least connections and not round robin
+> Stateless servers can come and go without anyone noticing. Sticky sessions tie each user to one server, which is the problem here.
+? A health check runs every 5 seconds, and a server is removed after 4 failures in a row. For up to about how many seconds can a dead server still receive traffic?
+= 20
+= 20 s
+= 20s
+= 20 seconds
+= 20 sec
+= about 20
+= about 20 seconds
+= twenty
+> 4 failures, 5 seconds apart. Checking more often finds a dead server sooner, but may remove a healthy one after a short pause.
+? You want to update the app on one of four servers without a single failed request. What are the steps, in order?
+~ Drain the server first: send it no new requests and let the open ones finish. Then stop the app and update it. Put the server back only when the app reports that it is ready.
+> Key points: drain before you stop, and wait for ready before you add it back.
 :::
 
