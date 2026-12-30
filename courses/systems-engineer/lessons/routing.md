@@ -98,6 +98,6 @@ Most companies are somewhere between. If you had one week, which internal servic
 = stateful firewall
 > AWS security groups work this way. Network ACLs are stateless, so there you must allow the replies too.
 ? You are connected over SSH and about to run `ufw enable` on a remote server with "deny incoming" as the default. What do you do first, and why?
-~ Add a rule that allows SSH from your own address, or you lock yourself out as soon as you lose this session. Also schedule an undo, such as `ufw disable` in five minutes with at, and cancel it once a new login works.
+~ Add a rule that allows SSH from your own address, or you may be cut off at once, and cannot log in again after this session ends. Also schedule an undo, such as `ufw disable` in five minutes with at, and cancel it once a new login works.
 > Test with a second connection before you close the first one or cancel the undo.
 :::

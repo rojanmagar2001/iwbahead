@@ -100,6 +100,8 @@ A common approach is to keep all errors, a sample of the successes, and short li
 = sum(rate(http_requests_total[5m] ))
 = sum( rate(http_requests_total[5m]) )
 = sum(rate(http_requests_total[300s]))
+= sum(increase(http_requests_total[5m])) / 300
+= sum(increase(http_requests_total[5m]))/300
 > `rate` turns a growing counter into a speed. Take the rate first and then the sum, so that a restarted server does not spoil the result.
 ? An alert says "disk above 80%" most weeks, and nobody does anything about it. What is wrong with it, and what would you use?
 ~ People learn to ignore an alert that needs no action, and a fixed level does not say when the disk will be full. Alert on the trend, such as "full within 24 hours". Then someone must act now, and knows why.

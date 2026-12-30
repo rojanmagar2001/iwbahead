@@ -111,6 +111,8 @@ sudo journalctl -u ssh | grep 'Failed password' | grep -oE '[0-9]+(\.[0-9]+){3}'
 = sort -k1 -nr
 = sort --numeric-sort --reverse
 = sort --reverse --numeric-sort
+= sort -rh
+= sort -hr
 > -n compares the counts as numbers and -r puts the largest first. This pipeline answers "which X is most common" for any X.
 ? Checkout fails for some users. You have an Nginx access log with the path in `$7` and the status in `$9`. How do you find which pages fail most? Say what each step does.
 ~ Use awk to keep lines where `$9 >= 500` and print `$7`. Then sort puts equal paths together, uniq -c counts them, sort -rn puts the largest count first, and head keeps the top ten.

@@ -95,6 +95,10 @@ You can often do both: take one broken server out of the pool, keep it for study
 = sudo journalctl -k
 = journalctl --dmesg
 = sudo journalctl --dmesg
+= journalctl -k -b
+= sudo journalctl -k -b
+= journalctl -k | grep -i 'out of memory'
+= sudo journalctl -k | grep -i 'out of memory'
 > The kernel kills with SIGKILL, so the program gets no chance to log anything. `-T` prints readable times.
 ? You deployed at 13:55. Since 14:02, checkout returns 502 for everyone. You do not know the cause yet. What do you do first, and what do you do about the evidence?
 ~ Roll back, because users are waiting and most outages follow a change. Before that, take 30 seconds to save logs and process state, or keep one broken server out of the pool. Then look for the cause.

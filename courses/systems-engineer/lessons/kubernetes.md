@@ -114,6 +114,10 @@ Who would fix your cluster on a Sunday? If you have no answer, wait.
 = kubectl scale --replicas=5 deploy/web
 = kubectl scale --replicas 5 deployment web
 = kubectl scale --replicas 5 deployment/web
+= kubectl scale --replicas 5 deploy web
+= kubectl scale --replicas 5 deploy/web
+= kubectl scale deployments/web --replicas=5
+= kubectl scale deployments web --replicas=5
 > You change the wish. The controllers then create or remove pods until reality matches.
 ? A node that runs two of your four pods loses power. Explain how you get back to four, and which parts of Kubernetes do the work.
 ~ The node stops reporting, and after a few minutes its pods count as lost. A controller compares "four wanted" with "two running" and creates two new pods. The scheduler picks healthy nodes for them, and the kubelets there start the containers.

@@ -99,6 +99,7 @@ Most places have both kinds. Which of your machines would you *not* know how to 
 = pg_restore shop.dump --dbname=shop_test
 = pg_restore shop.dump --dbname shop_test
 = pg_restore -d shop_test ./shop.dump
+= pg_restore -Fc -d shop_test shop.dump
 = sudo -u postgres pg_restore -d shop_test shop.dump
 > The custom format is not plain SQL, so `psql` cannot read it. Restoring into a scratch database is also how you test a backup.
 ? At 14:02 a faulty script deletes 10,000 orders. The database has RAID and a replica. Why does neither help, and what would bring the orders back?

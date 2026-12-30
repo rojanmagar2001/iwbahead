@@ -86,6 +86,8 @@ Root (user ID 0) skips these checks. Log in as yourself and use `sudo` for singl
 = the execute permission
 = execute bit
 = the execute bit
+= execute (x)
+= x permission
 = exec
 > On a directory, execute means "pass through". `namei -l` prints every step of the path so you can see which one stops it.
 ? A colleague fixes "Permission denied" in a web app with `chmod -R 777`. Why is that a problem, and what should they do?

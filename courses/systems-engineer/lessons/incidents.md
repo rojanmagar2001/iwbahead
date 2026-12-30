@@ -78,6 +78,8 @@ Accountability can mean giving a full account and owning the repair. Someone who
 = blameless
 = blame-free
 = blamefree
+= no-blame
+= no blame
 = a blameless postmortem
 = blameless postmortem
 > People who fear punishment hide what happened, and then nobody can fix the system.

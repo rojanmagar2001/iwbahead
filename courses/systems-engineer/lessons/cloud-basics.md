@@ -89,6 +89,8 @@ Most companies are better off with one provider, several zones, and data stored 
 = two zones
 = at least 2
 = at least two
+= 2 availability zones
+= two availability zones
 > A zone is one failure area. Two machines in the same zone go down together. The machines that remain must also be able to carry the load.
 ? You put a web app with a load balancer, app servers and a database in the cloud. What goes in public subnets, what goes in private ones, and how do the private machines download updates?
 ~ Only the load balancer goes in the public subnets, next to the NAT gateway. The app servers and the database go in private subnets. They reach out through NAT, which lets nobody start a connection to them from the internet.

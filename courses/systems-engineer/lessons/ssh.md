@@ -117,6 +117,9 @@ Many teams allow it but treat each login as a signal: recorded, rare, and follow
 = ssh -L localhost:8080:web.internal:80 bastion
 = ssh -N -L 127.0.0.1:8080:web.internal:80 bastion
 = ssh -L 127.0.0.1:8080:web.internal:80 bastion
+= ssh -L 8080:web.internal:80 bastion -N
+= ssh -NL localhost:8080:web.internal:80 bastion
+= ssh -NL 127.0.0.1:8080:web.internal:80 bastion
 > The order is your port, then the target as the bastion sees it. `-N` means no shell, only the tunnel.
 ? You connect to a server you use every day, and SSH says REMOTE HOST IDENTIFICATION HAS CHANGED. What could it mean, and what do you do?
 ~ Either the server was rebuilt and has a new host key, or someone is in between and pretends to be it. Do not go on yet. Ask whoever runs the server or compare the fingerprint another way, and only then remove the old line.
