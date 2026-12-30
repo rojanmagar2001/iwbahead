@@ -1,9 +1,10 @@
 // Home: the patch panel.
 import { $, $$, esc, icon, jack } from '../dom.js';
-import { level, main, nextLesson, onLeave, state, url } from '../context.js';
+import { advice, main, onLeave, plural, standings, state, url } from '../context.js';
 import { LABS } from '../labs/index.js';
+import { NAMES, tally } from '../mastery.js';
 import { linkRows } from '../parts.js';
-import { LEVELS } from '../store.js';
+import { QUIZ_ID } from '../quiz.js';
 
 const TASTE = [
   ['Memory', () => 'Not memory. If that ran out, programs would be killed and the disk would not complain.'],
@@ -13,20 +14,37 @@ const TASTE = [
   ['Permission', () => 'Not permission. That gives a different error: "Permission denied".'],
 ];
 
-function intro(done, next) {
+// What the button says and where it goes, for each kind of advice from guidance.js.
+const ACTIONS = {
+  review: (a) => [`Review ${plural(a.due, 'question')}`, url('review')],
+  resume: (a) => [`Continue: ${a.lesson.short}`, url('lesson', a.lesson.id, ...(a.section ? [a.section] : []))],
+  weak: (a) => (a.answer ? [`Answer questions: ${a.lesson.short}`, url('lesson', a.lesson.id, QUIZ_ID)]
+    : [`Read again: ${a.lesson.short}`, url('lesson', a.lesson.id)]),
+  new: (a) => [`Start: ${a.lesson.short}`, url('lesson', a.lesson.id)],
+  answer: (a) => [`Answer questions: ${a.lesson.short}`, url('lesson', a.lesson.id, QUIZ_ID)],
+  done: () => ['Go to Review', url('review')],
+};
+
+function nextUp(next) {
+  const [label, href] = ACTIONS[next.kind](next);
+  const other = next.other
+    ? `<p class="other">Or start a new lesson: <a href="${url('lesson', next.other.id)}">${next.other.title}</a></p>` : '';
+  return `<section class="next-up" aria-labelledby="next-h"><h2 id="next-h">Next</h2>
+    <p>${next.reason}</p>
+    <a class="btn big-btn" id="go" href="${href}">${label}${icon('next')}</a>${other}</section>`;
+}
+
+function intro(list, next) {
   const { course } = state;
   const hours = Math.round(course.lessons.reduce((sum, l) => sum + l.min, 0) / 60);
-  const text = done
-    ? `You have finished ${done} of ${course.lessons.length} lessons.
-      ${next ? '' : 'Every port on the panel is connected.'}`
+  const known = tally(list);
+  const fresh = list.filter((s) => s.shown === 'new').length;
+  const text = known
+    ? `Your ${list.length} lessons: ${known}${fresh ? `, ${fresh} new` : ''}.`
     : `${course.intro} ${course.lessons.length} short lessons, ${LABS.length} labs that run in this page,
       and about ${hours} hours of reading. Free, with no account.`;
-  const button = next
-    ? `<a class="btn big-btn" id="go" href="${url('lesson', next.id)}">${done ? 'Continue' : 'Start'}:
-      ${esc(next.short)}${icon('next')}</a>`
-    : `<a class="btn big-btn" href="${url('review')}">Keep it fresh${icon('next')}</a>`;
-  return `<div class="wrap intro"><h1>I will be ahead.</h1>
-    <div class="lede"><p>${text}</p>${button}</div></div>`;
+  return `<div class="wrap intro"><div><h1>I will be ahead.</h1><p class="where">${text}</p></div>
+    <div class="lede">${nextUp(next)}</div></div>`;
 }
 
 function courseSwitch() {
@@ -38,19 +56,48 @@ function courseSwitch() {
   return `<nav class="chips" aria-label="Courses">${chips.join('')}</nav>`;
 }
 
-function port(lesson, next) {
-  const lv = level(lesson);
-  const cls = ['port', lv && 'plugged', lv === 'fuzzy' && 'fuzzy', lesson === next && 'next'];
-  return `<li><a class="${cls.filter(Boolean).join(' ')}" data-l="${lesson.id}"
-    href="${url('lesson', lesson.id)}" title="${esc(lesson.sum)}">${jack(lv ? 'plugged' : '')}
-    <span>${lesson.short}<span class="sr">${lv ? `, ${LEVELS[lv]}` : ''}</span></span></a></li>`;
+function port(s, next) {
+  const { lesson, shown } = s;
+  const fuzzy = shown === 'learning' && s.rating === 'fuzzy' ? ', fuzzy' : '';
+  const words = shown === 'new' ? '<span class="sr">, new</span>'
+    : `<span class="sr">, </span><small>${NAMES[shown]}${fuzzy}</small>`;
+  return `<li><a class="port ${shown}${lesson === next ? ' next' : ''}" data-l="${lesson.id}"
+    href="${url('lesson', lesson.id)}" title="${esc(lesson.sum)}">${jack(shown)}
+    <span>${lesson.short}${words}</span></a></li>`;
 }
 
-const unit = (t, next) => `
-  <section class="unit" style="--c:var(--${t.color})" aria-labelledby="t-${t.id}">
-    <h3 id="t-${t.id}">${t.title}<small>${t.lessons.filter(level).length} of ${t.lessons.length}</small></h3>
-    <ol>${t.lessons.map((l) => port(l, next)).join('')}</ol>
+function unit(track, list, next) {
+  const own = list.filter((s) => s.lesson.track === track);
+  return `<section class="unit" style="--c:var(--${track.color})" aria-labelledby="t-${track.id}">
+    <h3 id="t-${track.id}">${track.title}<small>${tally(own) || plural(own.length, 'lesson')}</small></h3>
+    <ol>${own.map((s) => port(s, next)).join('')}</ol>
   </section>`;
+}
+
+// What the words on the panel mean, and why a rating alone does not make a lesson solid.
+function legend(list) {
+  const rated = list.filter((s) => s.shown === 'learning' && ['explain', 'defend'].includes(s.rating)).length;
+  const note = rated ? `<p>You rated ${plural(rated, 'lesson')} as known that ${rated === 1 ? 'shows' : 'show'} as
+    learning. Your ratings are saved, but only answers make a lesson solid.</p>` : '';
+  return `<div class="legend"><ul>
+      <li>${jack('learning')}<span><strong>Learning</strong>: you have started.</span></li>
+      <li>${jack('solid')}<span><strong>Solid</strong>: every question right twice in a row, on different days.
+        The cable plugs in.</span></li>
+      <li>${jack('strong')}<span><strong>Strong</strong>: every question right four times in a row.</span></li>
+      ${list.some((s) => s.shown === 'skipped') ? `<li>${jack('skipped')}<span><strong>Skipped</strong>: you chose to
+        leave it out. Open it to put it back.</span></li>` : ''}</ul>${note}</div>`;
+}
+
+// Tracks where a check could still find something to skip.
+function checks(list) {
+  const open = state.course.tracks.filter((t) => list
+    .some((s) => s.lesson.track === t && ['new', 'learning'].includes(s.shown)));
+  if (!open.length) return '';
+  return `<section><h2>Know some of this already?</h2>
+    <p>Take a short check of a track. It tells you which lessons to study and which you can skip.</p>
+    <ul class="chips">${open.map((t) => `<li><a class="chip" href="${url('check', t.id)}"><span
+      class="sr">Check </span>${t.title}</a></li>`).join('')}</ul></section>`;
+}
 
 const taste = () => `<section class="taste"><h2>Every lesson starts with a question</h2>
   <div class="prose"><p>You guess, then you compare. It feels slower than reading and you remember more.
@@ -67,16 +114,17 @@ const guideRows = () => state.course.guides
 
 export function home() {
   const { course } = state;
-  const next = nextLesson();
-  main.innerHTML = `<div class="home">${intro(course.lessons.filter(level).length, next)}
+  const list = standings();
+  const next = advice(list);
+  main.innerHTML = `<div class="home">${intro(list, next)}
     <div class="wrap">${courseSwitch()}
       <div class="panel" id="panel"><h2 class="sr">All lessons</h2>
-        ${course.tracks.map((t) => unit(t, next)).join('')}
+        ${course.tracks.map((t) => unit(t, list, next.lesson)).join('')}
         <svg class="cables" aria-hidden="true"></svg></div>
-      <p class="legend">Finish a lesson and its cable plugs in. ${jack('plugged fuzzy')} means you marked it
-        as still fuzzy.</p>
+      ${legend(list)}
     </div></div>
     <div class="wrap below">
+      ${checks(list)}
       ${taste()}
       <section><h2>Labs you can use right now</h2>${linkRows(labRows())}
         <p><a href="${url('labs')}">See all ${LABS.length} labs</a></p></section>
@@ -112,8 +160,8 @@ function startCables() {
 
 const cableColour = (unitEl) => getComputedStyle(unitEl).getPropertyValue('--c');
 
-// Finished lessons in a row are joined by short patch leads. The main cable runs from the
-// start button, round the side of the rack, and up into the next lesson.
+// Solid lessons in a row are joined by short patch leads. The main cable runs from the
+// "Next" button, round the side of the rack, and up into the lesson it is about.
 function drawCables(animate) {
   const svg = $('.cables');
   const panel = $('#panel');
@@ -129,12 +177,14 @@ function drawCables(animate) {
   svg.innerHTML = $$('.unit', panel).map((u) => patchLeads(u, at)).join('') + mainCable(box, at, animate);
 }
 
+const isSolid = (port) => port.matches('.solid, .strong');
+
 function patchLeads(unitEl, at) {
   const colour = cableColour(unitEl);
   const ports = $$('.port', unitEl);
   return ports.slice(1).map((right, i) => {
     const left = ports[i];
-    if (!left.matches('.plugged') || !right.matches('.plugged')) return '';
+    if (!isSolid(left) || !isSolid(right)) return '';
     const a = at($('.jack', left));
     const b = at($('.jack', right));
     return `<path d="M${a.x} ${a.y - 3} C${a.x} ${a.y + 22} ${b.x} ${b.y + 22} ${b.x} ${b.y - 3}"
@@ -148,15 +198,14 @@ function mainCable(box, at, animate) {
   if (!go || !next) return '';
   const start = go.getBoundingClientRect();
   const end = at($('.jack', next));
-  const x = start.right - 40 - box.left;
-  const y = start.bottom - box.top;
+  const x = start.right - box.left;
+  const y = start.top + start.height / 2 - box.top;
   const side = box.width + 14;
-  const lane = -18; // height of the run above the panel
   const low = end.y + 13;
   const r = 12; // corner radius
+  // Leaves the side of the button, so it never crosses the text below it.
   const path = [
-    `M${x} ${y} V${lane - r} Q${x} ${lane} ${x + r} ${lane}`,
-    `H${side - r} Q${side} ${lane} ${side} ${lane + r}`,
+    `M${x} ${y} H${side - r} Q${side} ${y} ${side} ${y + r}`,
     `V${low - r} Q${side} ${low} ${side - r} ${low}`,
     `H${end.x + r} Q${end.x} ${low} ${end.x} ${low - r} V${end.y - 6}`,
   ].join(' ');

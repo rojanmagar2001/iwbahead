@@ -17,5 +17,6 @@ const paths = {
 };
 export const icon = (name) => `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${paths[name]}</svg>`;
 
-// An RJ45 jack. Filled when a cable is plugged in.
+// An RJ45 jack. "plugged" is filled. The names in mastery.js work too: solid and strong are
+// filled, learning is half in, skipped is dashed. Always put the state in words beside it.
 export const jack = (state = '') => `<svg class="jack ${state}" viewBox="0 0 32 28" aria-hidden="true"><path class="shell" d="M2 26V9h6V5h4V2h8v3h4v4h6v17z"/><path class="pins" d="M9 26v-6M13.7 26v-6M18.3 26v-6M23 26v-6"/></svg>`;

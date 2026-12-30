@@ -55,14 +55,16 @@ function hash(s) {
   return h >>> 0;
 }
 
+export const shuffled = (options, seed) => [...options]
+  .sort((a, b) => hash(seed + a.text) - hash(seed + b.text));
+
 function mark(button, right, label) {
   button.classList.add(right ? 'right' : 'wrong');
   button.insertAdjacentHTML('beforeend', `<span class="sr">${label}</span>${icon(right ? 'check' : 'cross')}`);
 }
 
 function askChoice(body, { question, cardId, grade }) {
-  const options = [...question.options]
-    .sort((a, b) => hash(cardId + a.text) - hash(cardId + b.text));
+  const options = shuffled(question.options, cardId);
   body.innerHTML = `<fieldset class="opts"><legend>${inline(question.q)}</legend>
     ${options.map((o) => `<button type="button" class="opt"><span>${inline(o.text)}</span></button>`).join('')}
   </fieldset>`;
@@ -152,9 +154,11 @@ function askRecall(body, { question, uid, grade }) {
 
 /* ---------- The quiz at the end of a lesson ---------- */
 
+export const QUIZ_ID = 'check-yourself'; // the section to open to answer the questions
+
 export function lessonQuiz(el, questions, lessonId) {
   el.className = 'quiz';
-  el.innerHTML = '<h2>Check yourself</h2>';
+  el.innerHTML = `<h2 id="${QUIZ_ID}" tabindex="-1">Check yourself</h2>`;
   const results = new Map();
   const end = document.createElement('p');
   end.setAttribute('aria-live', 'polite');

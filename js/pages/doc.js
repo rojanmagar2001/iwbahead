@@ -1,11 +1,13 @@
 // A lesson or a guide.
-import { $, $$, icon, jack } from '../dom.js';
+import { $, $$, esc, icon, jack } from '../dom.js';
 import {
-  level, loadDoc, main, missing, onLeave, savedId, setTitle, state, stillHere, url,
+  level, loadDoc, main, missing, onLeave, savedId, setTitle, standing, standings, state, stillHere, url,
 } from '../context.js';
+import { readLast } from '../guidance.js';
+import { NAMES, explain, tally } from '../mastery.js';
 import { inline } from '../md.js';
 import { mountLabs, resourceList } from '../parts.js';
-import { lessonQuiz } from '../quiz.js';
+import { QUIZ_ID, lessonQuiz } from '../quiz.js';
 import * as store from '../store.js';
 
 export async function doc(kind, id) {
@@ -25,7 +27,7 @@ export async function doc(kind, id) {
     ${header(item, isLesson)}
     <div class="wrap cols">${siblings(item, kind)}
       <article class="prose">${text.html}
-        ${isLesson ? rating(item) + deeper(item) : ''}
+        ${isLesson ? rating(item) + notes(item) + deeper(item) : ''}
         ${pager(kind, prev, next)}</article>
       ${contents(text.toc)}
     </div></div>`;
@@ -34,8 +36,13 @@ export async function doc(kind, id) {
   if (quizEl) lessonQuiz(quizEl, text.quiz, savedId(item));
   mountLabs(main);
   startSteps(savedId(item));
-  if (isLesson) startRating(item, next);
-  followContents(text.toc);
+  startGuess(savedId(item));
+  if (isLesson) {
+    startStanding(item);
+    startRating(item, next);
+    startNotes(savedId(item));
+  }
+  followSections(text.toc, isLesson ? item : undefined);
 }
 
 /* ---------- Markup ---------- */
@@ -46,8 +53,12 @@ function header(item, isLesson) {
   return `<header class="band"><div class="wrap"><p class="crumb">${parent}</p>
     <h1>${item.title}</h1><p class="sum">${item.sum}</p>
     <p class="meta">${item.min} minutes to read${isLesson ? '. The practice takes longer.' : ''}</p>
+    ${isLesson ? '<div id="skipped"></div>' : ''}
   </div></header>`;
 }
+
+const stateWords = (s) => (s.shown === 'new' ? '' : NAMES[s.shown]);
+const trackTally = (item) => tally(standings(item.track.lessons)) || 'All new';
 
 // The rest of the track, or all guides.
 function siblings(item, kind) {
@@ -55,19 +66,36 @@ function siblings(item, kind) {
   const title = isLesson ? item.track.title : 'Guides';
   const links = (isLesson ? item.track.lessons : state.course.guides).map((s) => {
     const current = s === item ? ' aria-current="page"' : '';
-    const mark = isLesson ? jack(level(s) ? 'plugged' : '') : '';
-    return `<li><a href="${url(kind, s.id)}"${current}>${mark}<span>${s.short ?? s.title}</span></a></li>`;
+    const mark = isLesson ? `<span class="mark">${jack(standing(s).shown)}</span>` : '';
+    const words = isLesson ? `<small>${stateWords(standing(s))}</small>` : '';
+    return `<li><a href="${url(kind, s.id)}"${current}>${mark}<span>${s.short ?? s.title}${words}</span></a></li>`;
   });
-  return `<nav class="rail" aria-label="${title}"><h2>${title}</h2><ol>${links.join('')}</ol></nav>`;
+  const sum = isLesson ? `<p class="tally">${trackTally(item)}</p>` : '';
+  return `<nav class="rail" aria-label="${title}"><h2>${title}</h2>${sum}<ol>${links.join('')}</ol></nav>`;
 }
 
-const rating = (item) => `<section class="rate" aria-labelledby="rate-h">
+const rating = (item) => `<section class="rate" aria-labelledby="stand-h">
+  <h2 id="stand-h">Where you stand</h2>
+  <div id="standing" aria-live="polite"></div>
+  <details><summary>How this is decided</summary><ul>
+    <li><strong>Learning</strong>: you answered a question or rated the lesson.</li>
+    <li><strong>Solid</strong>: every question right at least twice in a row. The second time counts only
+      when the question is due again, on a later day.</li>
+    <li><strong>Strong</strong>: every question right at least four times in a row, over eleven days or more.</li></ul>
+    <p>Your own rating is kept, but it cannot make a lesson solid. "Still fuzzy" holds it at learning.
+      A wrong answer sends a question back to the start.</p></details>
   <h2 id="rate-h">How well do you know it now?</h2>
   <p>Could you explain it to a friend? Could you answer someone who disagrees?</p>
-  <div class="row" id="rate">${Object.entries(store.LEVELS).map(([k, v]) => `
+  <div class="row" id="rate" role="group" aria-labelledby="rate-h">${Object.entries(store.LEVELS).map(([k, v]) => `
     <button type="button" class="opt" data-v="${k}" aria-pressed="${level(item) === k}">${v}</button>`)
     .join('')}</div>
   <p id="rated" aria-live="polite"></p></section>`;
+
+const notes = (item) => `<section class="notes-box"><h2 id="your-notes" tabindex="-1">Your notes</h2>
+  <label for="note">What do you want to remember from this lesson?</label>
+  <textarea class="in" id="note" rows="4">${esc(store.note(savedId(item)))}</textarea>
+  <p class="hint"><span id="note-status" role="status">Saved in this browser as you type.</span>
+    <a href="${url('notes')}">All notes</a></p></section>`;
 
 function deeper(item) {
   const list = item.links.map((id) => state.course.resources.find((r) => r.id === id));
@@ -90,16 +118,85 @@ function contents(toc) {
 
 /* ---------- Behaviour ---------- */
 
+// Shows how well the lesson is known, and keeps it true while the reader answers and rates.
+function startStanding(item) {
+  let shown = '';
+  const draw = () => {
+    const now = standing(item);
+    const text = `<p class="state">${jack(now.state)}<strong>${NAMES[now.state]}</strong></p><p>${explain(now)}</p>`;
+    if (text !== shown) $('#standing').innerHTML = text; // so it is only read out when it changes
+    shown = text;
+    $('.rail [aria-current] .mark').innerHTML = jack(now.shown);
+    $('.rail [aria-current] small').textContent = stateWords(now);
+    $('.rail .tally').textContent = trackTally(item);
+    $('#skipped').innerHTML = now.shown === 'skipped' ? `<p>You skipped this lesson, so it is left out of
+      what comes next. <button type="button" class="link">Put it back</button></p>` : '';
+  };
+  draw();
+  $('#skipped').addEventListener('click', (e) => {
+    if (!e.target.closest('button')) return;
+    store.setSkips({ [savedId(item)]: false });
+    $('#skipped').innerHTML = '<p tabindex="-1">This lesson is back on your list.</p>';
+    $('#skipped p').focus();
+  });
+  onLeave(store.onChange((key) => { if (['cards', 'progress', 'skips'].includes(key)) draw(); }));
+}
+
+// Saves the guess as it is typed, and puts it beside the answer when that is shown.
+function startGuess(id) {
+  const box = $('.predict');
+  if (!box) return;
+  const input = $('textarea', box);
+  input.value = store.guess(id);
+  input.addEventListener('input', () => store.setGuess(id, input.value));
+  $('[data-reveal]', box).addEventListener('click', () => {
+    const text = input.value.trim();
+    if (!text) return;
+    const answer = $('.answer', box);
+    const compare = document.createElement('div');
+    compare.className = 'compare';
+    compare.innerHTML = `<div><h4>Your guess</h4><p class="note">${esc(text)}</p></div><div><h4>The answer</h4></div>`;
+    compare.lastElementChild.append(...answer.childNodes);
+    answer.append(compare);
+    input.hidden = true; // the guess now stands beside the answer
+    $('label', box).hidden = true;
+  });
+}
+
+function startNotes(id) {
+  const input = $('#note');
+  const status = $('#note-status');
+  let timer;
+  const save = () => {
+    if (!timer) return;
+    clearTimeout(timer);
+    timer = undefined;
+    status.textContent = store.setNote(id, input.value) ? 'Saved.'
+      : 'Not saved: this browser would not store it. Copy your note before you leave.';
+  };
+  input.addEventListener('input', () => {
+    clearTimeout(timer);
+    timer = setTimeout(save, 500);
+    status.textContent = '';
+  });
+  input.addEventListener('blur', save);
+  addEventListener('pagehide', save);
+  onLeave(() => {
+    save();
+    removeEventListener('pagehide', save);
+  });
+}
+
 function startRating(item, next) {
   const describe = () => {
     const lv = level(item);
     if (!lv) return '';
     if (lv === 'fuzzy') {
-      return `Saved. It will wait for you on the <a href="${url('review')}">Review page</a>.`;
+      return `Saved. It is listed on your <a href="${url('review')}">Review page</a>.`;
     }
     const then = next ? `Next: <a href="${url('lesson', next.id)}">${next.title}</a>.`
       : 'That was the last lesson.';
-    return `Saved. The cable is plugged in. ${then}`;
+    return `Saved. Your answers decide when it is solid. ${then}`;
   };
   $('#rated').innerHTML = describe();
   $('#rate').addEventListener('click', (e) => {
@@ -109,7 +206,6 @@ function startRating(item, next) {
     store.rate(savedId(item), level(item) === picked ? null : picked); // a second click undoes it
     const now = level(item);
     $$('#rate .opt').forEach((x) => x.setAttribute('aria-pressed', String(now === x.dataset.v)));
-    $('.rail [aria-current] .jack').classList.toggle('plugged', !!now);
     $('#rated').innerHTML = describe();
   });
 }
@@ -126,18 +222,23 @@ function startSteps(id) {
   }
 }
 
-// Marks the section being read in the page contents.
-function followContents(toc) {
+// Marks the section being read in the page contents. For a lesson, also remembers it, so the
+// home page can lead back to it.
+function followSections(toc, lesson) {
+  const { id: course } = state.course;
+  const remember = (section) => store.setLast(course, url('lesson', lesson.id, ...section));
+  if (lesson && readLast(store.last(course), course)?.id !== lesson.id) remember([]);
+
   const links = $$('.toc a');
-  if (!links.length) return;
   const observer = new IntersectionObserver((entries) => {
-    for (const entry of entries.filter((x) => x.isIntersecting)) {
+    for (const { target } of entries.filter((x) => x.isIntersecting)) {
       links.forEach((a) => a.removeAttribute('aria-current'));
-      links.find((a) => a.dataset.jump === entry.target.id)?.setAttribute('aria-current', 'true');
+      links.find((a) => a.dataset.jump === target.id)?.setAttribute('aria-current', 'true');
+      if (lesson) remember([target.id]);
     }
   }, { rootMargin: '-10% 0px -70% 0px' });
-  for (const h of toc) {
-    const el = document.getElementById(h.id);
+  for (const id of [...toc.map((h) => h.id), QUIZ_ID]) {
+    const el = document.getElementById(id);
     if (el) observer.observe(el);
   }
   onLeave(() => observer.disconnect());

@@ -58,6 +58,7 @@ export const KEYS = {
   guesses: map(PAGE_ID, isText),
   notes: map(PAGE_ID, isText),
   labs: map(NAME, listOf(NAME)),
+  skips: map(PAGE_ID, (x) => x === true),
   last: map(NAME, (x) => isText(x) && x.startsWith('#/')),
   backup: { ...single(0, (x) => Number.isFinite(x) && x >= 0), file: false },
   theme: { ...single(null, (x) => x === 'light' || x === 'dark'), file: false, keep: true },
@@ -128,7 +129,19 @@ export const setGuess = (id, text) => setEntry('guesses', id, text.trim() ? text
 export const note = (id) => entry('notes', id) ?? '';
 export const setNote = (id, text) => setEntry('notes', id, text.trim() ? text : undefined);
 
-// The last page opened in a course, as a location hash.
+// Lessons the reader chose to skip after a placement check. Not mastery: it only takes them
+// off the list of what to do next.
+export const skips = () => get('skips');
+// changes: { "course/lesson": true to skip, false to put it back }.
+export function setSkips(changes) {
+  const all = get('skips');
+  for (const [id, on] of Object.entries(changes)) {
+    if (on) all[id] = true; else delete all[id];
+  }
+  return set('skips', all);
+}
+
+// The last lesson opened in a course and the section reached, as "#/course/lesson/dns/section".
 export const last = (course) => entry('last', course) ?? '';
 export const setLast = (course, hash) => setEntry('last', course, hash);
 

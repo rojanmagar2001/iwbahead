@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test tests/*.test.js && node tests/content.mjs",
+    "counts": "node tests/counts.mjs",
     "smoke": "node tests/smoke.cjs"
   }
 }

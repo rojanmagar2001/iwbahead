@@ -5,9 +5,9 @@ import * as store from './store.js';
 
 const NAV = [
   ['', 'Lessons'], ['guides', 'Guides'], ['labs', 'Labs'],
-  ['review', 'Review'], ['resources', 'Resources'], ['glossary', 'Glossary'],
+  ['review', 'Review'], ['notes', 'Notes'], ['resources', 'Resources'], ['glossary', 'Glossary'],
 ];
-const SECTION = { lesson: '', guide: 'guides' }; // pages that belong to another tab
+const SECTION = { lesson: '', guide: 'guides', check: '' }; // pages that belong to another tab
 
 const isDark = () => {
   const chosen = document.documentElement.dataset.theme;

@@ -19,3 +19,12 @@ export function createSession(items) {
     },
   };
 }
+
+export const LIMIT = 20; // questions in one session
+
+// The cards for the next session: the ones that have waited longest.
+export const longestDue = (ids, cards, limit = LIMIT) => [...ids]
+  .sort((a, b) => cards[a].due - cards[b].due).slice(0, limit);
+
+export const shuffle = (list) => list.map((x) => [Math.random(), x])
+  .sort((a, b) => a[0] - b[0]).map(([, x]) => x);

@@ -96,8 +96,9 @@ test('every page and every lesson renders', async (start) => {
   const lessons = course.tracks.flatMap((t) => t.lessons);
   assert.equal(await page.locator('.port').count(), lessons.length);
   const pages = [
-    ['', 'I will be ahead.'], ['guides', 'Guides'], ['labs', 'Labs'], ['review', 'Review'],
+    ['', 'I will be ahead.'], ['guides', 'Guides'], ['labs', 'Labs'], ['review', 'Review'], ['notes', 'Notes'],
     ['resources', 'Resources'], ['glossary', 'Glossary'], ['nowhere', 'Page not found'],
+    ...course.tracks.map((t) => [`check/${t.id}`, `Check: ${t.title}`]),
     ...labs.map((l) => [`labs/${l.id}`, 'Labs']),
     ...course.guides.map((g) => [`guide/${g.id}`, g.title]),
     ...lessons.map((l) => [`lesson/${l.id}`, l.title]),
@@ -115,7 +116,8 @@ test('every page and every lesson renders', async (start) => {
 test('addresses that lead nowhere say so', async (start) => {
   const { go, heading } = await start();
   for (const hash of ['#/%', '#/%/x', '#/nope', `#/${COURSE}/lesson/constructor`, `#/${COURSE}/constructor`,
-    `#/${COURSE}/lesson`, `#/${COURSE}/labs/nope`]) {
+    `#/${COURSE}/lesson`, `#/${COURSE}/labs/nope`, `#/${COURSE}/check`,
+    `#/${COURSE}/check/constructor`]) {
     await go(hash);
     assert.equal(await heading(), 'Page not found', hash);
   }
@@ -260,6 +262,227 @@ test('search opens with a key and finds a lesson', async (start) => {
   await page.locator('.doc').waitFor();
   assert.equal(await page.locator('#search').isVisible(), false);
   assert.notEqual(await heading(), 'I will be ahead.');
+});
+
+/* ---------- Guidance ---------- */
+
+const TOMORROW = Date.now() + 864e5;
+// Every question of a lesson in one box. A course has fewer than 12 questions per lesson.
+const cardsOf = (id, box, due = TOMORROW) => Object.fromEntries(
+  Array.from({ length: 12 }, (_, n) => [`${COURSE}/${id}#${n}`, { box, due }]),
+);
+const HOSTILE = '<img src=x onerror="document.title=\'owned\'">';
+
+test('home shows states in words and recommends one thing', async (start) => {
+  const empty = await start();
+  await empty.go('#/');
+  assert.equal(await empty.page.locator('#go').innerText(), 'Start: The job');
+  assert.equal(await empty.page.locator('.port small').count(), 0);
+
+  const progress = { [`${COURSE}/processes`]: 'fuzzy', [`${COURSE}/storage`]: 'defend' };
+  const cards = { ...cardsOf('the-job', 2), ...cardsOf('boot', 4) };
+  const { page, go } = await start({ saved: { progress, cards, skips: { [`${COURSE}/shell`]: true } } });
+  await go('#/');
+  const port = (id) => page.locator(`[data-l="${id}"] small`).innerText();
+  assert.deepEqual(await Promise.all(['the-job', 'boot', 'processes', 'storage', 'shell'].map(port)),
+    ['Solid', 'Strong', 'Learning, fuzzy', 'Learning', 'Skipped']);
+  assert.match(await page.locator('.where').innerText(), /1 strong, 1 solid, 2 learning, 1 skipped, 34 new/);
+  assert.match(await page.locator('.unit').first().innerText(), /1 strong, 1 solid, 2 learning/);
+  assert.match(await page.locator('.legend').innerText(), /You rated 1 lesson as known/);
+  assert.equal(await page.locator('#go').innerText(), 'Read again: Processes');
+  assert.equal(await page.locator('.port.next').getAttribute('data-l'), 'processes');
+});
+
+test('home leads back to the section that was open', async (start) => {
+  const { page, go, follow, read } = await start();
+  await go(lessonLink);
+  await page.locator('#debugging').scrollIntoViewIfNeeded();
+  await page.locator('#debugging').evaluate((el) => el.scrollIntoView());
+  await page.waitForFunction((k) => localStorage.getItem(k)?.includes('/debugging'), 'iwb:last');
+  await follow('#/');
+  await page.locator('#go').click();
+  await page.waitForFunction(() => document.activeElement.id === 'debugging');
+  assert.ok(await page.evaluate(() => scrollY) > 300);
+  assert.equal((await read('last'))[COURSE], `${lessonLink}/debugging`);
+});
+
+test('the lesson page explains its state and follows the answers', async (start) => {
+  const { page, go } = await start({ saved: { progress: { [LESSON]: 'defend' } } });
+  await go(lessonLink);
+  const standing = page.locator('#standing');
+  assert.match(await standing.innerText(), /Learning\s+You have answered 0 of its/);
+  await page.locator('.quiz fieldset .opt').first().click();
+  await standing.getByText('You have answered 1 of its').waitFor();
+  await page.getByRole('button', { name: 'Still fuzzy' }).click();
+  await standing.getByText('keeps it at learning').waitFor();
+});
+
+test('review: stops at 20, keeps going, then says when the next are due', async (start) => {
+  const cards = { ...cardsOf('dns', 3, 1), ...cardsOf('boot', 3, 2), ...cardsOf('storage', 3, 3),
+    ...cardsOf('shell', 3, 4), ...cardsOf('processes', 3, 5), ...cardsOf('permissions', 3, 6),
+    ...cardsOf('the-job', 3, 7), ...cardsOf('containers', 3, 8) };
+  const { page, go, badge } = await start({ saved: { cards } });
+  await go(reviewLink);
+  const total = await badge();
+  assert.ok(total > 20, `${total} due`);
+  const answerAll = async () => {
+    let shown = 0;
+    for (; await page.locator('#cards .quiz').count(); shown++) {
+      if (await page.locator('#cards fieldset').count()) {
+        // The right option is marked only after an answer, so look it up through the "+" lines.
+        await page.evaluate(async () => {
+          const { render, inline } = await import('/js/md.js');
+          const id = document.querySelector('#cards .num a').hash.split('/').pop();
+          const src = await (await fetch(`courses/systems-engineer/lessons/${id}.md`)).text();
+          const right = render(src).quiz.flatMap((q) => q.options ?? []).filter((o) => o.right);
+          const text = (html) => { const d = document.createElement('div'); d.innerHTML = html; return d.textContent; };
+          [...document.querySelectorAll('#cards .opt')]
+            .find((b) => right.some((o) => text(inline(o.text)) === b.textContent)).click();
+        });
+      } else if (await page.locator('#cards .typed').count()) {
+        await page.locator('.typed input').fill('no idea');
+        await page.locator('.typed input').press('Enter');
+        await page.getByRole('button', { name: 'I was right' }).click();
+      } else {
+        await page.getByRole('button', { name: 'Show the answer' }).click();
+        await page.getByRole('button', { name: 'Yes, I had it' }).click();
+      }
+      await page.locator('#nx button').click();
+    }
+    return shown;
+  };
+  assert.equal(await answerAll(), 20);
+  assert.equal(await badge(), total - 20);
+  await page.getByRole('button', { name: `Keep going: ${total - 20} question` }).click();
+  await page.locator('#cards .num').waitFor();
+  assert.equal(await answerAll(), Math.min(20, total - 20));
+  assert.equal(await badge(), 0);
+  await go(reviewLink);
+  assert.match(await page.locator('#cards').innerText(), /Nothing is due\s+The next \d+ questions return in 21 days, on/);
+});
+
+test('review: extra practice cannot raise a box, and a miss counts', async (start) => {
+  const before = { ...card(0, 1, TOMORROW), ...card(1, 1, TOMORROW), ...card(2, 1, TOMORROW),
+    ...card(3, 1, TOMORROW), ...card(4, 1, TOMORROW) };
+  const { page, go, read, badge } = await start({ fixture: true, saved: { cards: before, v: 1 } });
+  await go(reviewLink);
+  assert.match(await page.locator('#cards').innerText(), /Nothing is due\s+The next \d questions return (tomorrow|in \d)/);
+  assert.match(await page.locator('#weak').innerText(), /Your weakest lessons\s+DNS/);
+  await page.locator('#extra').click();
+  for (let i = 0; i < 3; i++) {
+    await page.locator('#cards .num').getByText('Extra practice').waitFor();
+    if (await page.locator('fieldset').count()) await page.getByRole('button', { name: 'correct' }).click();
+    else if (await page.locator('.typed').count()) {
+      await page.locator('.typed input').fill('systemctl restart nginx');
+      await page.locator('.typed input').press('Enter');
+    } else {
+      await page.getByRole('button', { name: 'Show the answer' }).click();
+      await page.getByRole('button', { name: 'Yes, I had it' }).click();
+    }
+    await page.locator('#nx button').click();
+  }
+  assert.equal(await page.locator('#cards h2').innerText(), 'Practice done');
+  assert.deepEqual(await read('cards'), before);
+  await go(reviewLink);
+  await page.locator('#extra').click();
+  await page.locator('#cards .num').waitFor();
+  while (!await page.locator('fieldset').count()) {
+    if (await page.locator('.typed').count()) {
+      await page.locator('.typed input').fill('systemctl restart nginx');
+      await page.locator('.typed input').press('Enter');
+    } else {
+      await page.getByRole('button', { name: 'Show the answer' }).click();
+      await page.getByRole('button', { name: 'Yes, I had it' }).click();
+    }
+    await page.locator('#nx button').click();
+  }
+  await page.getByRole('button', { name: 'wrong' }).click();
+  assert.equal(await badge(), 1);
+});
+
+test('placement check: applied on confirmation, undone, and reversible', async (start) => {
+  const { page, go, read } = await start({ fixture: true, saved: { skips: { [`${COURSE}/boot`]: true } } });
+  await go(`#/${COURSE}/check/networks`);
+  await page.getByRole('button', { name: 'Start the check' }).click();
+  await page.locator('#check form .btn').first().click();
+  await page.getByText('Answer first').waitFor();
+  while (await page.locator('#check form').count()) {
+    // The served DNS lesson is the only one with these two questions.
+    const right = page.getByLabel('correct', { exact: true });
+    const typed = page.getByLabel('Which command restarts nginx?');
+    if (await right.count()) {
+      await right.press(' ');
+      await page.keyboard.press('Enter');
+    } else if (await typed.count()) {
+      await typed.fill('systemctl restart nginx');
+      await typed.press('Enter');
+    } else await page.getByRole('button', { name: 'I don\'t know' }).click();
+  }
+  assert.match(await page.locator('#check h2').innerText(), /^2 of \d+ right$/);
+  assert.equal(await page.locator('.picks li').count(), 1);
+  assert.deepEqual(await read('skips'), { [`${COURSE}/boot`]: true });
+  await page.getByRole('button', { name: 'Save these choices' }).click();
+  await page.getByText('1 lesson skipped.').waitFor();
+  assert.deepEqual(await read('skips'), { [`${COURSE}/boot`]: true, [LESSON]: true });
+  await page.getByRole('button', { name: 'Undo' }).click();
+  assert.deepEqual(await read('skips'), { [`${COURSE}/boot`]: true });
+  await page.getByRole('button', { name: 'Save these choices' }).click();
+  assert.equal(await read('cards'), null);
+  assert.equal(await read('progress'), null);
+  await go(lessonLink);
+  assert.equal(await page.locator('.rail [aria-current] small').innerText(), 'Skipped');
+  await page.getByRole('button', { name: 'Put it back' }).click();
+  await page.getByText('back on your list').waitFor();
+  assert.deepEqual(await read('skips'), { [`${COURSE}/boot`]: true });
+});
+
+test('guesses and notes are saved, listed and searchable, and never run as HTML', async (start) => {
+  const { page, go, read, load } = await start({ fixture: true });
+  await go(lessonLink);
+  await page.getByLabel('Your guess').fill('about a day');
+  const note = page.getByLabel('What do you want to remember');
+  await note.fill('zebra crossing');
+  await page.getByText('Saved.', { exact: true }).waitFor();
+  assert.equal((await read('notes'))[LESSON], 'zebra crossing');
+  await go(lessonLink);
+  assert.equal(await page.getByLabel('Your guess').inputValue(), 'about a day');
+  assert.equal(await note.inputValue(), 'zebra crossing');
+  await page.getByRole('button', { name: 'Compare with the answer' }).click();
+  assert.match(await page.locator('.predict .answer').innerText(), /Your guess\s+about a day\s+The answer\s+Answer\./);
+
+  await note.fill('unsaved'); // leaving at once still saves it
+  await page.evaluate(() => { location.hash = '#/systems-engineer/notes'; });
+  await page.locator('.notes').getByText('unsaved').waitFor();
+
+  const nasty = `</textarea>${HOSTILE}`;
+  await load({
+    progress: {}, notes: { [LESSON]: nasty }, guesses: { [LESSON]: nasty },
+    last: { [COURSE]: `${lessonLink}/"><img src=x>` },
+  });
+  await page.locator('.notes').getByText('<img').waitFor();
+  await page.keyboard.press('Control+k');
+  await page.locator('#sn').getByText('Search every').waitFor();
+  await page.locator('#sq').fill('textarea');
+  await page.locator('#sr').getByText('Your note').waitFor();
+  assert.equal(await page.locator('main img, #search img').count(), 0);
+  await go(lessonLink);
+  assert.equal(await note.inputValue(), nasty);
+  await page.getByRole('button', { name: 'Compare with the answer' }).click();
+  await page.locator('.compare').getByText('<img').waitFor();
+  assert.equal(await page.locator('main img').count(), 0);
+  await go('#/');
+  assert.equal(await page.locator('main img').count(), 0);
+  assert.notEqual(await page.title(), 'owned');
+});
+
+test('no page is wider than a phone', async (start) => {
+  const cards = { ...cardsOf('dns', 2), ...cardsOf('boot', 1), ...card(0) };
+  const { page, go } = await start({ saved: { cards, notes: { [LESSON]: 'x'.repeat(300) } } });
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const hash of ['#/', lessonLink, reviewLink, `#/${COURSE}/notes`, `#/${COURSE}/check/linux`]) {
+    await go(hash);
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), hash);
+  }
 });
 
 (async () => {

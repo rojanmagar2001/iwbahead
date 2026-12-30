@@ -1,12 +1,13 @@
 import { $, $$, esc, icon } from '../dom.js';
-import { loadGlossary, loadSource, plural, state, url } from '../context.js';
+import { loadGlossary, loadSource, plural, savedId, state, url } from '../context.js';
 import { LABS } from '../labs/index.js';
+import * as store from '../store.js';
 
 const MOST = 12; // results shown
 const dialog = $('#search');
 
 const FORM = `<form method="dialog">
-    <label class="sr" for="sq">Search lessons, guides, labs and terms</label>${icon('search')}
+    <label class="sr" for="sq">Search lessons, guides, labs, terms and your notes</label>${icon('search')}
     <input id="sq" type="search" placeholder="Try: 502, inode, rollback" autocomplete="off">
     <button class="tool" aria-label="Close search">${icon('cross')}</button>
   </form><ul id="sr"></ul><p id="sn" aria-live="polite">Loading lessons…</p>`;
@@ -32,7 +33,11 @@ async function buildIndex() {
   const terms = (await loadGlossary()).map((g) => ({
     t: g.t, s: g.d, sum: g.d, u: url('lesson', g.l), k: 'Term',
   }));
-  return [...docs, ...labs, ...terms];
+  const notes = lessons.filter((l) => store.note(savedId(l))).map((l) => {
+    const text = store.note(savedId(l)).replace(/\s+/g, ' ');
+    return { t: l.title, s: text, sum: text.slice(0, 140), u: url('lesson', l.id, 'your-notes'), k: 'Your note' };
+  });
+  return [...docs, ...labs, ...terms, ...notes];
 }
 
 // Every word must appear. A word in the title counts most.
@@ -78,7 +83,7 @@ export async function openSearch() {
     const words = input.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
     const hits = words.length ? find(index, words) : [];
     $('#sr').innerHTML = hits.map((h) => result(h, words)).join('');
-    if (!words.length) $('#sn').textContent = 'Search every lesson, guide, lab and term.';
+    if (!words.length) $('#sn').textContent = 'Search every lesson, guide, lab, term and note.';
     else if (!hits.length) $('#sn').textContent = 'Nothing found. Try one word, or a shorter one.';
     else $('#sn').textContent = plural(hits.length, 'result') + (hits.length === MOST ? ' shown' : '');
   };

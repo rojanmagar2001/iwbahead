@@ -4,15 +4,17 @@ import { main, missing, openCourse, startVisit, state, stillHere } from './conte
 import { listen } from './events.js';
 import { drawShell } from './shell.js';
 import { migrate } from './store.js';
+import { check } from './pages/check.js';
 import { doc } from './pages/doc.js';
 import { glossary } from './pages/glossary.js';
 import { guides } from './pages/guides.js';
 import { home } from './pages/home.js';
 import { labs } from './pages/labs.js';
 import { library } from './pages/library.js';
+import { notes } from './pages/notes.js';
 import { review } from './pages/review.js';
 
-// "#/course/view/id". Each page gets the id, and may return a promise.
+// "#/course/view/id/section". Each page gets the id, and may return a promise.
 const PAGES = new Map(Object.entries({
   '': home,
   lesson: (id) => doc('lesson', id),
@@ -20,16 +22,18 @@ const PAGES = new Map(Object.entries({
   guides,
   labs,
   review,
+  check,
+  notes,
   resources: library,
   glossary,
 }));
 
-// Returns { course, view, id }. An address that cannot be decoded matches no page.
+// Returns { course, view, id, section }. An address that cannot be decoded matches no page.
 function readAddress() {
   const parts = location.hash.replace(/^#\/?/, '').split('/');
   try {
-    const [course, view = '', id] = parts.map(decodeURIComponent);
-    return { course, view, id };
+    const [course, view = '', id, section] = parts.map(decodeURIComponent);
+    return { course, view, id, section };
   } catch { return { course: undefined, view: 'unknown' }; }
 }
 
@@ -56,12 +60,21 @@ function showCurrentTabs() {
   }
 }
 
+// Opens the page at a section when the address names one. Returns false if there is none.
+function showSection(id) {
+  const heading = id && document.getElementById(id);
+  if (!heading || !main.contains(heading)) return false;
+  heading.scrollIntoView();
+  heading.focus({ preventScroll: true });
+  return true;
+}
+
 let started = false;
 async function route() {
   startVisit();
   const here = stillHere();
+  const address = readAddress();
   try {
-    const address = readAddress();
     const course = await openCourse(address.course);
     if (!here()) return;
     state.course = course;
@@ -75,7 +88,7 @@ async function route() {
   }
   if (!here()) return;
   showCurrentTabs();
-  if (started) {
+  if (!showSection(address.section) && started) {
     scrollTo(0, 0);
     main.focus({ preventScroll: true });
   }

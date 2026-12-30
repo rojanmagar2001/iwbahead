@@ -92,7 +92,7 @@ test('damaged values read as empty and good ones beside them survive', () => {
 const FULL = {
   progress: { 'c/dns': 'defend' }, cards: { 'c/dns#0': { box: 1, due: at(2026, 5, 11) } },
   steps: { 'c/dns': ['t0-1'] }, mission: 3, guesses: { 'c/dns': 'a guess' }, notes: { 'c/dns': 'a note' },
-  labs: { subnet: ['one'] }, last: { c: '#/c/lesson/dns' },
+  labs: { subnet: ['one'] }, skips: { 'c/boot': true }, last: { c: '#/c/lesson/dns' },
 };
 
 test('everything exported comes back, and erase clears it', () => {
@@ -132,6 +132,7 @@ test('a bad file changes nothing and says what is wrong', () => {
     [{ progress: { 'a/b': 'explain' }, mission: -1 }, /"mission"/],
     [{ progress: {}, steps: { 'a/b': 'x' } }, /"steps"/],
     [{ progress: {}, last: { c: 'javascript:alert(1)' } }, /"last"/],
+    [{ progress: {}, skips: { 'a/b': '<img>' } }, /"skips"/], [{ progress: {}, notes: { '<b>/x': 'n' } }, /"notes"/],
     [{ progress: {}, v: 99 }, /newer version/], [{ progress: {}, v: 'x' }, /"v"/],
   ];
   for (const [file, message] of bad) {
@@ -181,6 +182,14 @@ test('guesses, notes, last page and labs', () => {
   store.solveLab('subnet', 'two');
   assert.deepEqual(store.solvedLabs('subnet'), ['one', 'two']);
   assert.deepEqual(store.solvedLabs('constructor'), []);
+});
+
+test('skips can be set and undone together, and make no cards', () => {
+  store.setSkips({ 'c/a': true, 'c/b': true });
+  store.setSkips({ 'c/a': false, 'c/d': true, 'c/x': false });
+  assert.deepEqual(store.skips(), { 'c/b': true, 'c/d': true });
+  assert.deepEqual(store.cards(), {});
+  assert.deepEqual(store.progress(), {});
 });
 
 test('onChange reports the key, and values the browser refuses last for the visit', () => {

@@ -1,5 +1,7 @@
 // What every page shares: the open course, loading files, links, and drawing a page.
 import { $ } from './dom.js';
+import { nextNew, readLast, recommend } from './guidance.js';
+import { measure } from './mastery.js';
 import { render, setLinker } from './md.js';
 import * as store from './store.js';
 
@@ -66,15 +68,36 @@ setLinker((href) => {
 // The id used in saved data: "course/lesson".
 export const savedId = (item) => `${state.course.id}/${item.id}`;
 export const level = (lesson) => store.progress()[savedId(lesson)];
-export const nextLesson = () => state.course.lessons.find((l) => !level(l));
 
-// Turns "course/lesson#2" into { lesson, n }, or undefined if this course has no such lesson.
+// Turns "course/lesson#2" into { lesson, n }. Undefined if this course has no such lesson, or
+// if the lesson no longer has that question.
 export function findCard(cardId) {
   const [, course, id, n] = /^(.+)\/(.+)#(\d+)$/.exec(cardId);
   const lesson = course === state.course.id ? state.course.byId[id] : undefined;
-  return lesson && { lesson, n: Number(n) };
+  return lesson && Number(n) < lesson.questions ? { lesson, n: Number(n) } : undefined;
 }
 export const dueCards = () => store.due().filter(findCard);
+
+// How well one lesson is known: see measure() in mastery.js.
+export const standing = (lesson) => ({
+  lesson,
+  ...measure({
+    cards: store.lessonCards(savedId(lesson)),
+    count: lesson.questions,
+    rating: level(lesson),
+    skipped: Object.hasOwn(store.skips(), savedId(lesson)),
+  }),
+});
+export const standings = (lessons = state.course.lessons) => lessons.map(standing);
+
+export const nextLesson = () => nextNew(standings());
+
+// The one thing to do next: see recommend() in guidance.js.
+export function advice(list = standings()) {
+  const due = Object.create(null);
+  for (const { lesson } of dueCards().map(findCard)) due[lesson.id] = (due[lesson.id] ?? 0) + 1;
+  return recommend({ list, due, last: readLast(store.last(state.course.id), state.course.id) });
+}
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 

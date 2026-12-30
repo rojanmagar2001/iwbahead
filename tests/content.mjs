@@ -5,7 +5,7 @@ import { LABS } from '../js/labs/index.js';
 import { inline, render, setLinker } from '../js/md.js';
 
 const MOST_LONGEST = 0.45;
-const PAGES = ['guides', 'labs', 'review', 'resources', 'glossary'];
+const PAGES = ['guides', 'labs', 'review', 'notes', 'resources', 'glossary'];
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -48,6 +48,7 @@ function checkQuiz(quiz) {
   }
 }
 
+// Returns the number of questions.
 function checkDoc(dir, kind, id, targets) {
   const where = `${dir}/${kind}s/${id}.md`;
   setLinker((href) => {
@@ -59,7 +60,7 @@ function checkDoc(dir, kind, id, targets) {
   let doc;
   try { doc = render(source, (message) => report(where, message)); } catch (e) {
     report(where, e.message);
-    return;
+    return 0;
   }
   for (const [, lab] of doc.html.matchAll(/data-widget="([^"]*)"/g)) {
     if (!targets.has(`lab:${lab}`)) report(where, `there is no lab "${lab}"`);
@@ -67,7 +68,9 @@ function checkDoc(dir, kind, id, targets) {
   const blocks = doc.html.split('<div data-quiz>').length - 1;
   if (kind === 'lesson' && (blocks !== 1 || !doc.quiz.length)) report(where, 'needs one quiz with questions');
   if (kind === 'guide' && blocks) report(where, 'a guide cannot have a quiz, because Review reads lessons only');
+  if (doc.html.split('class="predict"').length > 2) report(where, 'has two :::predict blocks, but one guess is saved per page');
   checkQuiz(doc.quiz);
+  return doc.quiz.length;
 }
 
 function checkFiles(dir, kind, items) {
@@ -91,7 +94,13 @@ function checkCourse(id) {
     ...lessons.map((l) => `lesson:${l.id}`), ...guides.map((g) => `guide:${g.id}`),
     ...LABS.map((l) => `lab:${l.id}`), ...PAGES.map((p) => `page:${p}`),
   ]);
-  for (const lesson of checkFiles(dir, 'lesson', lessons)) checkDoc(dir, 'lesson', lesson, targets);
+  for (const lesson of checkFiles(dir, 'lesson', lessons)) {
+    const found = checkDoc(dir, 'lesson', lesson, targets);
+    const { questions } = lessons.find((l) => l.id === lesson);
+    if (questions !== found) {
+      report(`${dir}/course.json`, `"${lesson}" says ${questions} questions but has ${found}. Run: npm run counts`);
+    }
+  }
   for (const guide of checkFiles(dir, 'guide', guides)) checkDoc(dir, 'guide', guide, targets);
 
   for (const l of lessons) {
