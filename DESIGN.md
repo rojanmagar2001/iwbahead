@@ -1,0 +1,15 @@
+# Design
+
+**Idea.** The curriculum is a patch panel. Each lesson is a port, and finishing one plugs in a cable. The panel is the home page and the progress view.
+
+**Colour.** Track colours come from network cable jackets (aqua, violet, lime, yellow, orange and so on) and are always paired with `--ink` text. Aqua fills the masthead. A lesson's header takes its track colour. Reading areas stay plain.
+
+**Type.** Archivo, wide and heavy, for headings, like the lettering on equipment panels. Atkinson Hyperlegible for reading, because it keeps `0/O` and `1/l/I` apart, which matters in commands. The mono face is only for code and data.
+
+**Layout.** Track list, a 43rem reading column, and page contents. Lists use rules between rows, not cards.
+
+**Motion.** One moment: the cable runs from the start button to the next lesson. Everything else only responds to input. Reduced motion turns it all off.
+
+**Avoid.** Small labels above headings, coloured bars on one side of a box, gradient text, glow, emoji as icons, grids of identical cards.
+
+**Copy.** Short, plain sentences. Buttons say what they do. Errors say what to do next.

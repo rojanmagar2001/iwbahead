@@ -1,0 +1,132 @@
+{
+  "id": "systems-engineer",
+  "title": "Systems engineering",
+  "intro": "Learn systems engineering from the power button up.",
+  "tracks": [
+    { "id": "machine", "title": "The machine", "color": "orange", "lessons": [
+      { "id": "the-job", "title": "What a systems engineer does", "short": "The job", "min": 8, "sum": "The work, the skills it needs, and how to use this course.", "links": ["roadmap", "sre-book"] },
+      { "id": "boot", "title": "From power button to login prompt", "short": "Boot", "min": 10, "sum": "What runs between pressing the button and seeing a prompt, and where each stage can fail.", "links": ["arch-boot", "ostep"] },
+      { "id": "processes", "title": "Processes and memory", "short": "Processes", "min": 14, "sum": "How one machine runs hundreds of programs, and what to look at when it struggles.", "links": ["ostep", "ate-my-ram", "man7"] },
+      { "id": "storage", "title": "Disks and filesystems", "short": "Storage", "min": 14, "sum": "Where bytes live, why a disk can be full with space left, and what RAID does and does not protect.", "links": ["ostep", "man7"] }
+    ] },
+    { "id": "linux", "title": "Linux", "color": "yellow", "lessons": [
+      { "id": "shell", "title": "Working in the shell", "short": "Shell", "min": 20, "sum": "Move around, read files and join small tools together, in a terminal on this page.", "links": ["tlcl", "missing", "bandit", "explainshell"] },
+      { "id": "permissions", "title": "Users and permissions", "short": "Permissions", "min": 12, "sum": "Who can read, change and run what, and how to fix \"Permission denied\" without chmod 777.", "links": ["tlcl", "bandit"] },
+      { "id": "text", "title": "Reading logs with pipes", "short": "Logs and text", "min": 14, "sum": "Answer real questions from a log file with grep, awk, sort and uniq.", "links": ["tlcl", "missing", "explainshell"] },
+      { "id": "services", "title": "Services with systemd", "short": "Services", "min": 14, "sum": "Keep a program running, restart it when it dies, and read what it said.", "links": ["arch-systemd", "do-tutorials"] },
+      { "id": "packages", "title": "Packages and updates", "short": "Packages", "min": 9, "sum": "Install software you can trust, know which version you run, and update without surprises.", "links": ["debian-ref", "do-tutorials"] }
+    ] },
+    { "id": "networks", "title": "Networks", "color": "blue", "lessons": [
+      { "id": "subnets", "title": "IP addresses and subnets", "short": "Subnets", "min": 16, "sum": "Read 10.0.0.0/16 at a glance and decide which machines can talk directly.", "links": ["cf-learning", "beej"] },
+      { "id": "tcp", "title": "Ports, TCP and UDP", "short": "TCP and UDP", "min": 13, "sum": "How a connection opens, and what \"refused\" and \"timed out\" each tell you.", "links": ["beej", "hpbn"] },
+      { "id": "dns", "title": "DNS", "short": "DNS", "min": 13, "sum": "How names become addresses, and why a change seems to take hours.", "links": ["howdns", "cf-learning", "mess-dns"] },
+      { "id": "http", "title": "HTTP and TLS", "short": "HTTP and TLS", "min": 15, "sum": "Follow one web request through every hop, and read the status codes along the way.", "links": ["mdn-http", "hpbn", "ssl-config"] },
+      { "id": "routing", "title": "Routing, NAT and firewalls", "short": "Routing", "min": 13, "sum": "How packets leave your network, how replies find their way back, and what blocks them.", "links": ["cf-learning", "beej"] }
+    ] },
+    { "id": "automation", "title": "Automation", "color": "lime", "lessons": [
+      { "id": "bash", "title": "Bash scripts that fail safely", "short": "Bash", "min": 15, "sum": "Write scripts that stop when something goes wrong and can be run twice.", "links": ["shellcheck", "bash-guide", "missing"] },
+      { "id": "git", "title": "Git for infrastructure", "short": "Git", "min": 12, "sum": "Track every change to your systems, and undo the bad ones.", "links": ["git-branching", "pro-git"] },
+      { "id": "python", "title": "Python for operations", "short": "Python", "min": 14, "sum": "Move to Python when a shell script outgrows itself: APIs, JSON, retries and timeouts.", "links": ["automate", "py-tutorial"] },
+      { "id": "schedules", "title": "Scheduled jobs", "short": "Schedules", "min": 10, "sum": "Run work on a timer, stop runs overlapping, and notice when a job goes quiet.", "links": ["crontab-guru", "arch-systemd"] },
+      { "id": "ansible", "title": "Configuration management", "short": "Ansible", "min": 13, "sum": "Describe how servers should look and let a tool make them match.", "links": ["ansible-docs", "molecule"] }
+    ] },
+    { "id": "services", "title": "Serving traffic", "color": "aqua", "lessons": [
+      { "id": "webservers", "title": "Web servers and reverse proxies", "short": "Web servers", "min": 13, "sum": "Put Nginx in front of an app, and know who returned that 502.", "links": ["nginx-guide", "ssl-config"] },
+      { "id": "balancing", "title": "Load balancing", "short": "Load balancing", "min": 13, "sum": "Spread requests across servers and survive losing one.", "links": ["sre-book", "aws-builders"] },
+      { "id": "databases", "title": "Running a database", "short": "Databases", "min": 16, "sum": "Transactions, indexes, replicas and connection pools, from the operator's side.", "links": ["use-index", "pg-tutorial", "ddia"] },
+      { "id": "caching", "title": "Caches and queues", "short": "Caches, queues", "min": 13, "sum": "Do less work, or do it later, and know what each one costs you.", "links": ["aws-builders", "ddia"] }
+    ] },
+    { "id": "containers", "title": "Containers", "color": "violet", "lessons": [
+      { "id": "isolation", "title": "Virtual machines and containers", "short": "VMs, containers", "min": 11, "sum": "What each one isolates, what they share, and when to use which.", "links": ["docker-start", "namespaces"] },
+      { "id": "docker", "title": "Building container images", "short": "Docker", "min": 15, "sum": "Write a Dockerfile that builds fast, stays small and shuts down cleanly.", "links": ["docker-start", "docker-best", "killercoda"] },
+      { "id": "kubernetes", "title": "How Kubernetes thinks", "short": "Kubernetes", "min": 16, "sum": "One loop explains most of it: compare what you asked for with what exists, then fix the gap.", "links": ["k8s-basics", "killercoda", "k8s-hard"] },
+      { "id": "kube-ops", "title": "Running apps on Kubernetes", "short": "Kube in practice", "min": 16, "sum": "Probes, resource limits, rollouts, and what to type when a pod will not start.", "links": ["k8s-debug", "killercoda", "k8s-basics"] }
+    ] },
+    { "id": "cloud", "title": "Cloud and delivery", "color": "green", "lessons": [
+      { "id": "cloud-basics", "title": "Cloud building blocks", "short": "Cloud basics", "min": 13, "sum": "Regions, zones, networks and identity, and what the provider will not do for you.", "links": ["well-arch", "aws-builders"] },
+      { "id": "terraform", "title": "Infrastructure as code", "short": "Terraform", "min": 15, "sum": "Create cloud resources from files you can review, and look after the state file.", "links": ["tf-tutorials", "well-arch"] },
+      { "id": "cicd", "title": "Continuous delivery", "short": "CI/CD", "min": 13, "sum": "Get a change from commit to production in small steps you can undo.", "links": ["gha-docs", "dora"] },
+      { "id": "capacity", "title": "Capacity and cost", "short": "Capacity", "min": 12, "sum": "Estimate load on paper, find the first bottleneck, and avoid paying for idle machines.", "links": ["use-method", "sre-book"] }
+    ] },
+    { "id": "reliability", "title": "Reliability", "color": "rose", "lessons": [
+      { "id": "monitoring", "title": "Metrics, logs and traces", "short": "Monitoring", "min": 14, "sum": "Collect signals that answer questions, and alert only when someone must act.", "links": ["prom-docs", "otel", "sre-book"] },
+      { "id": "slos", "title": "SLOs and error budgets", "short": "SLOs", "min": 12, "sum": "Decide how reliable is reliable enough, then use the number to make decisions.", "links": ["sre-workbook", "sre-book"] },
+      { "id": "troubleshooting", "title": "Troubleshooting under pressure", "short": "Troubleshooting", "min": 18, "sum": "A method for finding causes, and three outages to practise on.", "links": ["use-method", "sadservers", "linux-60s"] },
+      { "id": "backups", "title": "Backups and recovery", "short": "Backups", "min": 12, "sum": "How much data can you lose, how long can you be down, and have you tried restoring?", "links": ["restic", "well-arch"] },
+      { "id": "incidents", "title": "Incidents and postmortems", "short": "Incidents", "min": 11, "sum": "Run an outage calmly and make sure the same one does not happen twice.", "links": ["pagerduty", "sre-book"] }
+    ] },
+    { "id": "security", "title": "Security", "color": "slate", "lessons": [
+      { "id": "ssh", "title": "SSH keys and access", "short": "SSH", "min": 13, "sum": "Log in without passwords, reach private machines, and remove access when people leave.", "links": ["ssh-guidelines", "do-tutorials"] },
+      { "id": "hardening", "title": "Hardening a server", "short": "Hardening", "min": 13, "sum": "Shrink what an attacker can reach, in order of what pays off most.", "links": ["cis", "owasp", "ssh-guidelines"] },
+      { "id": "secrets", "title": "Secrets and certificates", "short": "Secrets", "min": 12, "sum": "Keep passwords out of Git, rotate them, and never be surprised by an expired certificate.", "links": ["letsencrypt", "owasp"] }
+    ] }
+  ],
+  "guides": [
+    { "id": "study-plan", "title": "A 24-week study plan", "min": 6, "sum": "What to study each week at about 8 hours, with a project at the end of each block." },
+    { "id": "home-lab", "title": "Set up a home lab", "min": 8, "sum": "Get a real Linux machine to break, for free, in about an hour." },
+    { "id": "new-server", "title": "Set up a new server", "min": 9, "sum": "The first 30 minutes on a fresh Ubuntu or Debian machine." },
+    { "id": "site-down", "title": "The website is down", "min": 7, "sum": "A runbook that goes from the outside in, one layer at a time." },
+    { "id": "disk-full", "title": "The disk is full", "min": 6, "sum": "Free space safely, find what filled it, and stop it coming back." },
+    { "id": "postmortem", "title": "Write a postmortem", "min": 5, "sum": "A template you can copy and a filled-in example." },
+    { "id": "interview", "title": "Get your first job", "min": 9, "sum": "Projects worth showing, questions you will be asked, and which certificates help." }
+  ],
+  "resources": [
+    { "id": "ostep", "title": "Operating Systems: Three Easy Pieces", "url": "https://pages.cs.wisc.edu/~remzi/OSTEP/", "kind": "Book", "track": "machine", "why": "The clearest free explanation of processes, memory and disks. Read a chapter when a lesson leaves you curious." },
+    { "id": "arch-boot", "title": "Arch boot process", "url": "https://wiki.archlinux.org/title/Arch_boot_process", "kind": "Reference", "track": "machine", "why": "Each boot stage with the options at each one. Most of it applies to every distribution." },
+    { "id": "ate-my-ram", "title": "Linux ate my RAM", "url": "https://www.linuxatemyram.com/", "kind": "Article", "track": "machine", "why": "One page that settles the \"no free memory\" worry." },
+    { "id": "man7", "title": "Linux man pages online", "url": "https://man7.org/linux/man-pages/", "kind": "Reference", "track": "machine", "why": "The official manual, searchable. Section 2 covers what the kernel does." },
+    { "id": "roadmap", "title": "DevOps roadmap", "url": "https://roadmap.sh/devops", "kind": "Reference", "track": "machine", "why": "A map of the whole field. Use it to see what exists. Do not try to finish it." },
+    { "id": "tlcl", "title": "The Linux Command Line", "url": "https://linuxcommand.org/tlcl.php", "kind": "Book", "track": "linux", "why": "Free book that starts from zero and ends with real scripts." },
+    { "id": "missing", "title": "The Missing Semester", "url": "https://missing.csail.mit.edu/", "kind": "Course", "track": "linux", "why": "MIT lectures on the shell, editors, Git and debugging." },
+    { "id": "bandit", "title": "OverTheWire: Bandit", "url": "https://overthewire.org/wargames/bandit/", "kind": "Practice", "track": "linux", "why": "A game played over SSH. Each level needs one new command." },
+    { "id": "explainshell", "title": "explainshell", "url": "https://explainshell.com/", "kind": "Tool", "track": "linux", "why": "Paste a command and see what each flag does." },
+    { "id": "arch-systemd", "title": "systemd on the Arch Wiki", "url": "https://wiki.archlinux.org/title/Systemd", "kind": "Reference", "track": "linux", "why": "Short recipes for units, timers and the journal." },
+    { "id": "debian-ref", "title": "Debian Reference", "url": "https://www.debian.org/doc/manuals/debian-reference/", "kind": "Book", "track": "linux", "why": "The package chapter explains apt better than any blog post." },
+    { "id": "do-tutorials", "title": "DigitalOcean tutorials", "url": "https://www.digitalocean.com/community/tutorials", "kind": "Reference", "track": "linux", "why": "Step-by-step server setup. Check the date and the OS version before you follow one." },
+    { "id": "cf-learning", "title": "Cloudflare Learning Center", "url": "https://www.cloudflare.com/learning/", "kind": "Reference", "track": "networks", "why": "Short, clear pages on DNS, TLS, routing and attacks." },
+    { "id": "beej", "title": "Beej's Guide to Network Programming", "url": "https://beej.us/guide/bgnet/", "kind": "Book", "track": "networks", "why": "Write a tiny server once and ports will never confuse you again." },
+    { "id": "hpbn", "title": "High Performance Browser Networking", "url": "https://hpbn.co/", "kind": "Book", "track": "networks", "why": "TCP, TLS and HTTP explained through what makes pages slow." },
+    { "id": "howdns", "title": "How DNS works", "url": "https://howdns.works/", "kind": "Article", "track": "networks", "why": "A comic about one DNS lookup. Ten minutes." },
+    { "id": "mess-dns", "title": "Mess with DNS", "url": "https://messwithdns.net/", "kind": "Practice", "track": "networks", "why": "A real domain you can break, with experiments to try." },
+    { "id": "mdn-http", "title": "MDN: HTTP", "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP", "kind": "Reference", "track": "networks", "why": "Look up any header or status code here first." },
+    { "id": "ssl-config", "title": "Mozilla SSL Configuration Generator", "url": "https://ssl-config.mozilla.org/", "kind": "Tool", "track": "networks", "why": "Generates sane TLS settings for Nginx, Apache, HAProxy and others." },
+    { "id": "shellcheck", "title": "ShellCheck", "url": "https://www.shellcheck.net/", "kind": "Tool", "track": "automation", "why": "Finds bugs in shell scripts and explains each one. Run it on everything." },
+    { "id": "bash-guide", "title": "Greg's Bash Guide", "url": "https://mywiki.wooledge.org/BashGuide", "kind": "Reference", "track": "automation", "why": "Teaches quoting properly. The pitfalls page is worth reading twice." },
+    { "id": "git-branching", "title": "Learn Git Branching", "url": "https://learngitbranching.js.org/", "kind": "Practice", "track": "automation", "why": "Draws the commit graph while you type commands." },
+    { "id": "pro-git", "title": "Pro Git", "url": "https://git-scm.com/book/en/v2", "kind": "Book", "track": "automation", "why": "The full free book. Chapters 2, 3 and 7 cover daily work." },
+    { "id": "automate", "title": "Automate the Boring Stuff with Python", "url": "https://automatetheboringstuff.com/", "kind": "Book", "track": "automation", "why": "Free to read online. Good if Python is your first language." },
+    { "id": "py-tutorial", "title": "The Python Tutorial", "url": "https://docs.python.org/3/tutorial/", "kind": "Course", "track": "automation", "why": "The official tour. Better if you already program." },
+    { "id": "crontab-guru", "title": "crontab.guru", "url": "https://crontab.guru/", "kind": "Tool", "track": "automation", "why": "Check a cron expression before you trust it." },
+    { "id": "ansible-docs", "title": "Getting started with Ansible", "url": "https://docs.ansible.com/projects/ansible/latest/getting_started/index.html", "kind": "Course", "track": "automation", "why": "The official start. Do it against two virtual machines." },
+    { "id": "molecule", "title": "Ansible Molecule", "url": "https://docs.ansible.com/projects/molecule/", "kind": "Tool", "track": "automation", "why": "Tests your roles in throwaway containers." },
+    { "id": "nginx-guide", "title": "Nginx beginner's guide", "url": "https://nginx.org/en/docs/beginners_guide.html", "kind": "Course", "track": "services", "why": "Short, official, and enough for a first reverse proxy." },
+    { "id": "use-index", "title": "Use The Index, Luke", "url": "https://use-the-index-luke.com/", "kind": "Book", "track": "services", "why": "Why queries are slow, with pictures of the index." },
+    { "id": "pg-tutorial", "title": "PostgreSQL tutorial", "url": "https://www.postgresql.org/docs/current/tutorial.html", "kind": "Course", "track": "services", "why": "Learn SQL from the people who write the database." },
+    { "id": "ddia", "title": "Designing Data-Intensive Applications", "url": "https://dataintensive.net/", "kind": "Book", "track": "services", "why": "Paid, and worth it once you have run a database for a while." , "paid": true },
+    { "id": "aws-builders", "title": "Amazon Builders' Library", "url": "https://aws.amazon.com/builders-library/", "kind": "Article", "track": "services", "why": "Essays on timeouts, retries, caching and health checks at large scale." },
+    { "id": "docker-start", "title": "Docker: get started", "url": "https://docs.docker.com/get-started/", "kind": "Course", "track": "containers", "why": "Build, run and share a first image." },
+    { "id": "docker-best", "title": "Docker build best practices", "url": "https://docs.docker.com/build/building/best-practices/", "kind": "Reference", "track": "containers", "why": "Read it after you have written two or three Dockerfiles." },
+    { "id": "namespaces", "title": "namespaces(7)", "url": "https://man7.org/linux/man-pages/man7/namespaces.7.html", "kind": "Reference", "track": "containers", "why": "The kernel feature that makes containers possible." },
+    { "id": "k8s-basics", "title": "Kubernetes basics", "url": "https://kubernetes.io/docs/tutorials/kubernetes-basics/", "kind": "Course", "track": "containers", "why": "The official walk through deploy, scale and update." },
+    { "id": "k8s-debug", "title": "Debug pods", "url": "https://kubernetes.io/docs/tasks/debug/debug-application/debug-pods/", "kind": "Reference", "track": "containers", "why": "Keep it open the first time something will not start." },
+    { "id": "k8s-hard", "title": "Kubernetes the Hard Way", "url": "https://github.com/kelseyhightower/kubernetes-the-hard-way", "kind": "Practice", "track": "containers", "why": "Build a cluster by hand once, to learn what the tools hide." },
+    { "id": "killercoda", "title": "Killercoda", "url": "https://killercoda.com/", "kind": "Practice", "track": "containers", "why": "Real Linux and Kubernetes machines in a browser tab." },
+    { "id": "well-arch", "title": "AWS Well-Architected", "url": "https://aws.amazon.com/architecture/well-architected/", "kind": "Reference", "track": "cloud", "why": "A list of questions to ask about any design, on any cloud." },
+    { "id": "tf-tutorials", "title": "Terraform tutorials", "url": "https://developer.hashicorp.com/terraform/tutorials", "kind": "Course", "track": "cloud", "why": "Start with the Docker provider. It needs no cloud account." },
+    { "id": "gha-docs", "title": "GitHub Actions documentation", "url": "https://docs.github.com/en/actions", "kind": "Reference", "track": "cloud", "why": "The easiest pipeline to start with, and free for public repositories." },
+    { "id": "dora", "title": "DORA research", "url": "https://dora.dev/", "kind": "Article", "track": "cloud", "why": "Years of survey data on what fast, stable teams do." },
+    { "id": "prom-docs", "title": "Prometheus: first steps", "url": "https://prometheus.io/docs/introduction/first_steps/", "kind": "Course", "track": "reliability", "why": "Collect your first metrics in about 20 minutes." },
+    { "id": "otel", "title": "OpenTelemetry documentation", "url": "https://opentelemetry.io/docs/", "kind": "Reference", "track": "reliability", "why": "The shared standard for metrics, logs and traces." },
+    { "id": "sre-book", "title": "Site Reliability Engineering", "url": "https://sre.google/sre-book/table-of-contents/", "kind": "Book", "track": "reliability", "why": "Google's free book. Read chapters 4, 6, 12 and 15 first." },
+    { "id": "sre-workbook", "title": "The SRE Workbook", "url": "https://sre.google/workbook/table-of-contents/", "kind": "Book", "track": "reliability", "why": "The practical companion, with worked SLO examples." },
+    { "id": "use-method", "title": "The USE Method", "url": "https://www.brendangregg.com/usemethod.html", "kind": "Article", "track": "reliability", "why": "A checklist for performance problems that you can apply to any resource." },
+    { "id": "linux-60s", "title": "Linux performance analysis in 60 seconds", "url": "https://www.brendangregg.com/Articles/Netflix_Linux_Perf_Analysis_60s.pdf", "kind": "Article", "track": "reliability", "why": "Ten commands to run first on a slow machine." },
+    { "id": "sadservers", "title": "SadServers", "url": "https://sadservers.com/", "kind": "Practice", "track": "reliability", "why": "Broken servers to fix against a clock. Close to a real interview." },
+    { "id": "restic", "title": "restic documentation", "url": "https://restic.readthedocs.io/", "kind": "Tool", "track": "reliability", "why": "Encrypted backups to almost anywhere, with one command to restore." },
+    { "id": "pagerduty", "title": "PagerDuty incident response", "url": "https://response.pagerduty.com/", "kind": "Reference", "track": "reliability", "why": "A complete, public incident process you can copy." },
+    { "id": "ssh-guidelines", "title": "Mozilla OpenSSH guidelines", "url": "https://infosec.mozilla.org/guidelines/openssh", "kind": "Reference", "track": "security", "why": "Settings to copy, with the reason for each." },
+    { "id": "cis", "title": "CIS Benchmarks", "url": "https://www.cisecurity.org/cis-benchmarks", "kind": "Reference", "track": "security", "why": "Long hardening checklists that auditors ask about. Free to download after signing up." },
+    { "id": "owasp", "title": "OWASP Cheat Sheets", "url": "https://cheatsheetseries.owasp.org/", "kind": "Reference", "track": "security", "why": "One page per topic, written for people who have to implement it." },
+    { "id": "letsencrypt", "title": "Let's Encrypt documentation", "url": "https://letsencrypt.org/docs/", "kind": "Reference", "track": "security", "why": "How free certificates are issued and renewed." }
+  ]
+}

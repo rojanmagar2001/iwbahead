@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>iwbahead: learn systems engineering</title>
+<meta name="description" content="A free systems engineering course with lessons, guides and labs that run in your browser.">
+<meta name="theme-color" content="#3cc4c9">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/site.css">
+<script>
+  // Set the theme before first paint so the page does not flash.
+  try { const t = localStorage.getItem('iwb:theme'); if (t) document.documentElement.dataset.theme = JSON.parse(t); } catch {}
+</script>
+<script type="module" src="js/app.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top" id="top"></header>
+<main id="main" tabindex="-1"><noscript><p class="wrap">This course needs JavaScript to load its lessons. The lesson text is also readable as Markdown in the repository's courses folder.</p></noscript></main>
+<footer class="foot" id="foot"></footer>
+<dialog class="search" id="search" aria-label="Search the course"></dialog>
+<div class="sr" id="live" aria-live="polite"></div>
+</body>
+</html>
