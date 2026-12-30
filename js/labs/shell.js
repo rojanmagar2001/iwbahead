@@ -8,7 +8,9 @@ function accessLog() {
     const ip = r % 5 < 2 ? IPS[1] : IPS[r % IPS.length];
     const path = paths[(r >> 4) % paths.length];
     const st = path === '/checkout' && r % 3 ? 500 : r % 17 === 0 ? 404 : 200;
-    out.push(`${ip} - - [04/Mar/2026:14:${String(Math.floor(i / 2)).padStart(2, '0')}:${String(i * 7 % 60).padStart(2, '0')} +0000] "GET ${path} HTTP/1.1" ${st} ${200 + r % 4000}`);
+    // A few pages of 1500 bytes, so searching for 500 without spaces counts too many lines.
+    const size = st === 200 && i % 20 === 11 ? 1500 : 200 + r % 4000;
+    out.push(`${ip} - - [04/Mar/2026:14:${String(Math.floor(i / 2)).padStart(2, '0')}:${String(i * 7 % 60).padStart(2, '0')} +0000] "GET ${path} HTTP/1.1" ${st} ${size}`);
   }
   return out.join('\n') + '\n';
 }
@@ -244,15 +246,69 @@ export class Shell {
 const perm = (n) => (n.kids ? 'd' : '-') + [6, 3, 0].map((s) => { const m = n.mode >> s; return (m & 4 ? 'r' : '-') + (m & 2 ? 'w' : '-') + (m & 1 ? 'x' : '-'); }).join('');
 const globRe = (g) => new RegExp('^' + g.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
 
+// Puts a file back as it was, so a challenge can be done again after it was changed or deleted.
+export function restore(sh, path) {
+  let now = sh.root; let fresh = makeFs();
+  const parts = path.split('/').filter(Boolean);
+  for (const [i, name] of parts.entries()) {
+    fresh = fresh.kids[name];
+    if (i === parts.length - 1 || !Object.hasOwn(now.kids, name) || !now.kids[name].kids) { now.kids[name] = fresh; return; }
+    now = now.kids[name];
+  }
+}
+
 const log = accessLog().trim().split('\n');
 const errors = log.filter((l) => / 500 /.test(l)).length;
+const loose = log.filter((l) => /500/.test(l)).length;
 const top = Object.entries(log.reduce((a, l) => { const ip = l.split(' ')[0]; a[ip] = (a[ip] ?? 0) + 1; return a; }, {})).sort((a, b) => b[1] - a[1])[0];
-export const MISSIONS = [
-  { t: 'Find out which directory you are in.', h: 'It stands for "print working directory".', a: 'pwd', ok: (o) => o.trim() === '/home/you' },
-  { t: 'List everything in your home directory, including the hidden file.', h: 'ls hides names that start with a dot. The -a flag shows them.', a: 'ls -a ~', ok: (o) => o.includes('.bashrc') && o.includes('notes.txt') },
-  { t: 'Read notes.txt.', h: 'cat prints a file.', a: 'cat ~/notes.txt', ok: (o) => o.includes('afraid to reboot') },
-  { t: 'Checkout is failing. Count the 500 errors in /var/log/nginx/access.log.', h: 'grep finds the lines and wc -l counts them. Put spaces around 500, or you will also match file sizes.', a: 'grep " 500 " /var/log/nginx/access.log | wc -l', ok: (o) => new RegExp(`^\\s*${errors}\\s*$`).test(o) },
-  { t: 'Which IP address sends the most requests? Put it on the first line of your output, with its count.', h: 'Take column 1, sort it so repeats sit together, count them with uniq -c, then sort the counts from highest to lowest.', a: "awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -1", ok: (o) => new RegExp(`^\\s*${top[1]}\\s+${top[0].replace(/\./g, '\\.')}\\s*$`).test(o.split('\n')[0]) },
-  { t: 'Run deploy.sh. It will refuse at first, so find out why and fix it.', h: 'ls -l shows no x in its permissions. chmod can add one.', a: 'chmod u+x ~/deploy.sh && ~/deploy.sh', ok: (o) => o.includes('Deployed version') },
-  { t: 'Something in /var/log is huge. Find it and delete it.', h: 'ls -lS /var/log puts the biggest first.', a: 'rm /var/log/debug.log', ok: (o, sh) => !sh.node('/var/log/debug.log') },
-];
+const topRow = new RegExp(`^\\s*${top[1]}\\s+${top[0].replace(/\./g, '\\.')}\\s*$`);
+const only = (out, n) => out.trim() === String(n);
+const echoes = (line) => /\becho\b/.test(line); // printing the answer by hand is not finding it
+
+// needs: a file to restore first. ok(out, sh, line): solved by this command.
+// near(out, sh, line): feedback for a common miss, or ''.
+export const CHALLENGES = {
+  'where-am-i': {
+    hint: 'It stands for "print working directory".', answer: 'pwd', why: 'The prompt shows it too, with ~ for your home directory.',
+    ok: (o, sh, line) => o.trim() === sh.cwd && !echoes(line),
+    near: (o) => (/notes\.txt/.test(o) ? 'That shows what is in the directory, not which one it is.' : ''),
+  },
+  'hidden-files': {
+    needs: '/home/you/.bashrc', hint: 'ls hides names that start with a dot. The -a flag shows them.', answer: 'ls -a ~', why: 'Names that start with a dot are left out unless you ask.',
+    ok: (o, sh, line) => o.includes('.bashrc') && o.includes('notes.txt') && !echoes(line),
+    near: (o) => (o.includes('notes.txt') ? 'One name is still missing. ls leaves out names that start with a dot.' : ''),
+  },
+  'read-notes': {
+    needs: '/home/you/notes.txt', hint: 'cat prints a file.', answer: 'cat ~/notes.txt', why: 'Those are good questions for any first day.',
+    ok: (o, sh, line) => o.includes('afraid to reboot') && !echoes(line),
+    near: (o) => (/notes\.txt: No such file/.test(o) ? 'notes.txt is in your home directory. Are you there?' : ''),
+  },
+  'count-errors': {
+    needs: '/var/log/nginx/access.log', hint: 'grep finds the lines and wc -l counts them. Put spaces around 500, or you will also match file sizes.', answer: 'grep " 500 " /var/log/nginx/access.log | wc -l', why: 'The spaces around 500 keep file sizes out of the count.',
+    ok: (o, sh, line) => only(o, errors) && !echoes(line),
+    near(o, sh, line) {
+      if (loose !== errors && only(o, loose) && !echoes(line)) return 'That number is too high. Some lines match because 500 is part of a file size.';
+      return / 500 /.test(o) ? 'You are looking at the right lines. Now count them.' : '';
+    },
+  },
+  'top-address': {
+    needs: '/var/log/nginx/access.log', hint: 'Take column 1, sort it so repeats sit together, count them with uniq -c, then sort the counts from highest to lowest.', answer: "awk '{print $1}' /var/log/nginx/access.log | sort | uniq -c | sort -rn | head -1", why: 'sort, uniq -c, sort -rn is worth learning by heart. It ranks anything.',
+    ok: (o, sh, line) => topRow.test(o.split('\n')[0]) && !echoes(line),
+    near(o) {
+      const rows = o.trim().split('\n');
+      if (rows.slice(1).some((r) => topRow.test(r))) return 'The right row is there, but not on the first line. Change the order.';
+      if (rows.length > 5 && rows.every((r) => /^\s*\d+ \d+\.\d+\.\d+\.\d+$/.test(r))) return 'The same address appears more than once. uniq only joins repeats that are next to each other.';
+      return '';
+    },
+  },
+  'run-deploy': {
+    needs: '/home/you/deploy.sh', hint: 'ls -l shows no x in its permissions. chmod can add one.', answer: 'chmod u+x ~/deploy.sh && ~/deploy.sh', why: 'A file needs execute permission before you can run it by name.',
+    ok: (o, sh, line) => /^Deployed version/m.test(o) && !echoes(line),
+    near: (o) => (/deploy\.sh: Permission denied/.test(o) ? 'It refused. Look at its permissions with ls -l.' : /echo "Deployed/.test(o) ? 'That prints the script. Now run it.' : ''),
+  },
+  'huge-file': {
+    needs: '/var/log/debug.log', hint: 'ls -lS /var/log puts the biggest first.', answer: 'rm /var/log/debug.log', why: 'On a real server, first find out what writes the file. A program that has it open keeps the space until it closes it.',
+    ok: (o, sh) => !sh.node('/var/log/debug.log') && Boolean(sh.node('/var/log/syslog')) && Boolean(sh.node('/var/log/nginx/access.log')),
+    near: (o, sh) => (!sh.node('/var/log/debug.log') ? 'The huge file is gone, but so are logs you needed. Reset the server and delete only the huge one.' : ''),
+  },
+};
