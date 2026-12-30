@@ -506,6 +506,85 @@ test('the backup reminder saves a file or stays away, and only on the home page'
   assert.equal((await read('reminded')) > 0, true);
 });
 
+test('two tabs keep each other\'s notes, guesses and steps', async (start) => {
+  const { page: a, go, context, read, badge, follow } = await start({ fixture: true, saved: { v: 1 } });
+  const b = await context.newPage();
+  b.setDefaultTimeout(10000);
+  await b.route('**/lessons/dns.md', (r) => r.fulfill({ body: FIXTURE }));
+  await go(lessonLink);
+  await b.goto(a.url());
+  const note = (p) => p.getByLabel('What do you want to remember');
+  const guess = (p) => p.getByLabel('Your guess');
+  await note(b).waitFor();
+  const saved = (key, text) => a.waitForFunction(([k, t]) => localStorage.getItem(k)?.includes(t), [`iwb:${key}`, text]);
+
+  // A box without unsaved edits follows the other tab.
+  await note(a).fill('A long note.');
+  await saved('notes', 'A long note.');
+  await b.waitForFunction(() => document.querySelector('#note').value === 'A long note.');
+  await note(b).press('End');
+  await note(b).pressSequentially(' More.');
+  await saved('notes', 'More.');
+  assert.equal((await read('notes'))[LESSON], 'A long note. More.');
+  await guess(a).fill('one day');
+  await b.waitForFunction(() => document.querySelector('.predict textarea').value === 'one day');
+
+  // Unsaved edits, and a note saved elsewhere that this tab has not heard about: both stay.
+  for (const [selector, key] of [['#note', 'notes'], ['.predict textarea', 'guesses']]) {
+    await b.evaluate(([s, k, id]) => {
+      localStorage.setItem(`iwb:${k}`, JSON.stringify({ [id]: 'theirs' }));
+      const box = document.querySelector(s);
+      box.value = 'mine';
+      box.dispatchEvent(new Event('input'));
+    }, [selector, key, LESSON]);
+    await saved(key, 'mine');
+    assert.equal((await read(key))[LESSON], 'theirs\n\nmine');
+    assert.equal(await b.locator(selector).inputValue(), 'theirs\n\nmine');
+  }
+
+  await a.locator('[data-step]').nth(0).check();
+  await b.waitForFunction(() => document.querySelector('[data-step]').checked);
+  await b.evaluate(([k, id]) => localStorage.setItem(k, JSON.stringify({ [id]: [] })), ['iwb:steps', LESSON]);
+  await b.locator('[data-step]').nth(1).check(); // changes only this step
+  assert.deepEqual((await read('steps'))[LESSON], ['t0-1']);
+
+  await b.getByRole('button', { name: 'wrong' }).click();
+  await a.locator('.count').waitFor();
+  assert.equal(await badge(), 1);
+  await b.getByRole('button', { name: 'I can explain it' }).click();
+  await a.locator('[data-v="explain"][aria-pressed="true"]').waitFor();
+  await follow('#/'); // nothing on the old page may answer now
+  await a.locator('.home').waitFor();
+  await note(b).fill('after leaving');
+  await saved('notes', 'after leaving');
+});
+
+test('a question due later today says so', async (start) => {
+  const noon = new Date(2026, 5, 10, 12).getTime();
+  const { page, go } = await start({ fixture: true, saved: { v: 1, cards: card(0, 2, noon + 36e5) } });
+  await page.clock.setFixedTime(noon);
+  await go(reviewLink);
+  assert.match(await page.locator('#cards').innerText(), /The next question returns later today\./);
+  await go(lessonLink);
+  await page.getByRole('button', { name: 'correct' }).click();
+  assert.match(await page.locator('.why').first().innerText(), /still comes back later today\./);
+});
+
+test('home: rate it again, and the labs when everything is skipped', async (start) => {
+  const course = JSON.parse(await readFile(path.join(ROOT, 'courses', COURSE, 'course.json'), 'utf8'));
+  const ids = course.tracks.flatMap((t) => t.lessons).map((l) => `${COURSE}/${l.id}`);
+  const skips = Object.fromEntries(ids.map((id) => [id, true]));
+  const all = await start({ saved: { v: 1, skips } });
+  await all.go('#/');
+  assert.equal(await all.page.locator('#go').innerText(), 'Go to the labs');
+  delete skips[LESSON];
+  const { page, go } = await start({ saved: { v: 1, skips, cards: cardsOf('dns', 2), progress: { [LESSON]: 'fuzzy' } } });
+  await go('#/');
+  assert.match(await page.locator('#go').innerText(), /^Rate it again/);
+  await page.locator('#go').click();
+  await page.waitForFunction(() => document.activeElement.id === 'rate-h');
+});
+
 test('no page is wider than a phone', async (start) => {
   const cards = { ...cardsOf('dns', 2), ...cardsOf('boot', 1), ...card(0) };
   const { page, go } = await start({ saved: { cards, notes: { [LESSON]: 'x'.repeat(300) } } });

@@ -68,6 +68,19 @@ test('lessons rated as known do not block new ones, but come back at the end', (
   assert.deepEqual(brief([rated], {}), ['answer', 'a', undefined]);
 });
 
+test('a fuzzy rating the answers have outgrown does not block new lessons', () => {
+  const fuzzy = lesson('a', [2, 3, 2], { rating: 'fuzzy' });
+  assert.deepEqual(brief([fuzzy, lesson('b')], {}), ['new', 'b', undefined]);
+  assert.deepEqual(brief([fuzzy, lesson('b', [2, 2, 2])], {}), ['rate', 'a', undefined]);
+  assert.deepEqual(brief([lesson('a', [2, 1, 2], { rating: 'fuzzy' }), lesson('b')], {}), ['weak', 'a', 'b']);
+});
+
+test('with every lesson skipped, advice leads to the labs unless there are cards to review', () => {
+  const skipped = lesson('a', [], { skipped: true });
+  assert.deepEqual(brief([skipped, skipped], {}), ['labs', undefined, undefined]);
+  assert.deepEqual(brief([skipped, lesson('b', [1], { skipped: true })], {}), ['done', undefined, undefined]);
+});
+
 test('weakest first, with reasons, and nothing skipped or solid', () => {
   const list = [lesson('solid', [2, 2, 2]), lesson('early', [1, 1, 1]), lesson('missed', [0, 1, 1]),
     lesson('fuzzy', [5, 5, 5], { rating: 'fuzzy' }), lesson('skip', [1], { skipped: true }), lesson('part', [2])];

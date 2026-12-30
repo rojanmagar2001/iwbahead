@@ -1,8 +1,10 @@
 // How challenges are checked. No browser needed.
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
 import { beforeEach, test } from 'node:test';
 import { put, reset } from './storage.js';
 import { solvedLabs } from '../js/store.js';
+import { render } from '../js/md.js';
 import { LABS, labCount } from '../js/labs/index.js';
 import { readAnswers, toNumber } from '../js/labs/challenges.js';
 import { Pool } from '../js/labs/balancer.js';
@@ -283,4 +285,86 @@ test('terminal: the shown answers work, and shortcuts do not', () => {
   assert.match(huge.near('', sh, ''), /logs you needed/);
   restore(sh, '/var/log/nginx/access.log');
   assert.ok(sh.node('/var/log/nginx/access.log'));
+});
+
+const LOG = '/var/log/nginx/access.log';
+const typedAnswers = async (id) => render(await readFile(
+  new URL(`../courses/systems-engineer/lessons/${id}.md`, import.meta.url), 'utf8',
+)).quiz.filter((q) => q.type === 'typed').map((q) => q.accept);
+
+test('terminal: typed answers in the lessons work here too', async () => {
+  const sh = new Shell();
+  const [sorts] = await typedAnswers('text');
+  assert.ok(sorts.includes('sort -k1,1nr'));
+  for (const sort of sorts) {
+    const line = `awk '{print $1}' ${LOG} | sort | uniq -c | ${sort} | head`;
+    const { out, ok } = sh.run(line);
+    assert.ok(ok && specs.terminal['top-address'].ok(out, sh, line), `${sort}\n${out}`);
+  }
+  const [appends] = await typedAnswers('shell');
+  for (const op of appends) {
+    sh.run(`echo one > f; echo two ${op} f`);
+    assert.equal(sh.run('cat f').out, 'one\ntwo\n', op);
+  }
+});
+
+test('terminal: grep -w, sort -k and find -size', () => {
+  const sh = new Shell();
+  const run = (line) => { const r = sh.run(line); assert.ok(r.ok, `${line}: ${r.out}`); return r.out; };
+  const count = specs.terminal['count-errors'];
+  for (const line of [`grep -w 500 ${LOG} | wc -l`, `grep -cw 500 ${LOG}`, `grep '\\<500\\>' ${LOG} | wc -l`,
+    `grep '[[:space:]]500[[:space:]]' ${LOG} | wc -l`]) assert.ok(count.ok(run(line), sh, line), line);
+  run('echo "b 10" > t; echo "a 9" >> t; echo "c 10" >> t');
+  assert.equal(run('sort -k 2 -n t'), 'a 9\nb 10\nc 10\n');
+  assert.equal(run('sort -k2,2nr -k1,1 t'), 'b 10\nc 10\na 9\n');
+  assert.equal(run('sort -k2nr -r t'), 'c 10\nb 10\na 9\n');
+  assert.equal(run('sort -k2 -n -u t'), 'a 9\nb 10\n');
+  assert.equal(run('find / -size +1M'), '/var/log/debug.log\n');
+  assert.equal(run('find /var/log -type f -size +5M'), '');
+  assert.equal(run("find / -name '*.pem' 2> /dev/null"), '');
+  assert.match(run('ls -lh /var/log'), /4\.6M .*debug\.log/);
+  assert.equal(run('cd /etc; cd /tmp; cd -'), '/etc\n');
+  assert.equal(run('cat nope 2> /tmp/err || cat /tmp/err'), 'cat: nope: No such file or directory\n');
+});
+
+test('terminal: chmod takes four digits', () => {
+  const sh = new Shell();
+  const mode = (m) => { sh.run(`mkdir -p team; chmod ${m} team`); return sh.run('ls -l').out.match(/^(\S+).* team$/m)[1]; };
+  assert.equal(mode('2770'), 'drwxrws---');
+  assert.equal(mode('1777'), 'drwxrwsrwt');
+  sh.run('chmod 4644 deploy.sh');
+  assert.match(sh.run('ls -l deploy.sh').out, /^-rwSr--r--/);
+  sh.run('chmod u+x,g-r deploy.sh; chmod -r notes.txt');
+  assert.match(sh.run('ls -l deploy.sh').out, /^-rws---r--/);
+  assert.match(sh.run('ls -l notes.txt').out, /^--w-------/);
+  assert.equal(sh.run('chmod 888 notes.txt').ok, false);
+});
+
+test('terminal: a flag it does not know is refused, never ignored', () => {
+  const sh = new Shell();
+  for (const line of ['pwd -Z', 'whoami -Z', 'hostname -Z', 'date -Z', 'clear -Z', 'history -Z', 'man -Z ls', 'help -Z', 'cd -Z',
+    'ls -Z', 'll -Z', 'cat -Z notes.txt', 'head -Z notes.txt', 'tail -Z notes.txt', 'grep -C 3 a notes.txt', 'grep --line-buffered a notes.txt',
+    'wc -Z notes.txt', 'sort -Z notes.txt', 'sort -k1.2 notes.txt', 'uniq -Z notes.txt', "cut -Z -d' ' -f1 notes.txt",
+    "awk -F: '{print $1}' /etc/passwd", 'touch -Z x', 'mkdir -Z x', 'rm -Z notes.txt', 'cp -Z notes.txt x', 'mv -Z notes.txt x',
+    'chmod -Z 644 notes.txt', 'chmod g+s notes.txt', 'find / -mtime 1', 'find / -size big', 'find / -type l', 'find / -delete',
+    'du -Z', 'echo -e x', 'date +%F', 'ls nope > f 2>&1', 'ls &']) {
+    const { ok, out } = sh.run(line);
+    assert.ok(!ok && /not supported here/.test(out), `${line}: ${out}`);
+  }
+  assert.ok(sh.node('notes.txt'));
+  assert.equal(sh.run('echo -x').out, '-x\n');
+  assert.equal(sh.run('tail -n +2 notes.txt').ok, false);
+});
+
+test('terminal: the huge file must be deleted, not moved or copied', () => {
+  const huge = specs.terminal['huge-file'];
+  for (const line of ['mv /var/log/debug.log /tmp', 'mv /var/log/debug.log ~/old', 'cp /var/log/debug.log /tmp/x; rm /var/log/debug.log',
+    'echo x >> /var/log/debug.log; mv /var/log/debug.log /tmp']) {
+    const sh = new Shell();
+    sh.run(line);
+    assert.equal(huge.ok('', sh, line), false, line);
+    assert.match(huge.near('', sh, line), /still on the disk, at \/(tmp|home)/);
+    sh.run('rm -f /tmp/debug.log /tmp/x ~/old');
+    assert.ok(huge.ok('', sh, ''), line);
+  }
 });

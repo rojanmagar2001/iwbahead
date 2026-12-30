@@ -84,7 +84,7 @@ const rating = (item) => `<section class="rate" aria-labelledby="stand-h">
     <li><strong>Strong</strong>: every question right at least four times in a row, over eleven days or more.</li></ul>
     <p>Your own rating is kept, but it cannot make a lesson solid. "Still fuzzy" holds it at learning.
       A wrong answer sends a question back to the start.</p></details>
-  <h2 id="rate-h">How well do you know it now?</h2>
+  <h2 id="rate-h" tabindex="-1">How well do you know it now?</h2>
   <p>Could you explain it to a friend? Could you answer someone who disagrees?</p>
   <div class="row" id="rate" role="group" aria-labelledby="rate-h">${Object.entries(store.LEVELS).map(([k, v]) => `
     <button type="button" class="opt" data-v="${k}" aria-pressed="${level(item) === k}">${v}</button>`)
@@ -142,13 +142,43 @@ function startStanding(item) {
   onLeave(store.onChange((key) => { if (['cards', 'progress', 'skips'].includes(key)) draw(); }));
 }
 
+// Ties a text box to its saved text, which another tab may change at any time.
+// Call edited() on input, and save() to store the text. If the saved text changed since this
+// box last showed it, save() keeps both. save() returns undefined when there was nothing to do.
+function tie(input, key, read, write) {
+  let base = read(); // the saved text this box started from
+  let dirty = false;
+  const save = () => {
+    if (!dirty) return undefined;
+    const mine = input.value;
+    const theirs = read();
+    if (theirs !== base && !mine.includes(theirs)) {
+      const both = theirs.includes(mine) ? theirs : `${theirs}\n\n${mine}`;
+      const caret = Math.max(0, input.selectionStart + both.length - mine.length);
+      input.value = both;
+      input.setSelectionRange(caret, caret);
+    }
+    const stored = write(input.value);
+    base = read();
+    dirty = false;
+    return stored;
+  };
+  onLeave(store.onChange((k) => {
+    if (k !== key || dirty || read() === base) return;
+    base = read();
+    input.value = base;
+  }));
+  return { save, edited: () => { dirty = true; } };
+}
+
 // Saves the guess as it is typed, and puts it beside the answer when that is shown.
 function startGuess(id) {
   const box = $('.predict');
   if (!box) return;
   const input = $('textarea', box);
   input.value = store.guess(id);
-  input.addEventListener('input', () => store.setGuess(id, input.value));
+  const text = tie(input, 'guesses', () => store.guess(id), (value) => store.setGuess(id, value));
+  input.addEventListener('input', () => { text.edited(); text.save(); });
   $('[data-reveal]', box).addEventListener('click', () => {
     const text = input.value.trim();
     if (!text) return;
@@ -166,16 +196,18 @@ function startGuess(id) {
 function startNotes(id) {
   const input = $('#note');
   const status = $('#note-status');
+  const text = tie(input, 'notes', () => store.note(id), (value) => store.setNote(id, value));
   let timer;
   const save = () => {
-    if (!timer) return;
     clearTimeout(timer);
-    timer = undefined;
-    status.textContent = store.setNote(id, input.value) ? 'Saved.'
+    const stored = text.save();
+    if (stored === undefined) return;
+    status.textContent = stored ? 'Saved.'
       : 'Not saved: this browser would not store it. Copy your note before you leave.';
   };
   input.addEventListener('input', () => {
     clearTimeout(timer);
+    text.edited();
     timer = setTimeout(save, 500);
     status.textContent = '';
   });
@@ -199,27 +231,35 @@ function startRating(item, next) {
     return `Saved. Your answers decide when it is solid. ${then}`;
   };
   $('#rated').innerHTML = describe();
+  onLeave(store.onChange((key) => {
+    if (key !== 'progress') return;
+    $$('#rate .opt').forEach((x) => x.setAttribute('aria-pressed', String(level(item) === x.dataset.v)));
+    $('#rated').innerHTML = describe();
+  }));
   $('#rate').addEventListener('click', (e) => {
     const button = e.target.closest('[data-v]');
     if (!button) return;
     const picked = button.dataset.v;
     store.rate(savedId(item), level(item) === picked ? null : picked); // a second click undoes it
-    const now = level(item);
-    $$('#rate .opt').forEach((x) => x.setAttribute('aria-pressed', String(now === x.dataset.v)));
-    $('#rated').innerHTML = describe();
   });
 }
 
 // Remembers which steps of a "Try it" exercise are ticked.
 function startSteps(id) {
-  const ticked = new Set(store.steps(id));
-  for (const box of $$('[data-step]')) {
-    box.checked = ticked.has(box.dataset.step);
+  const boxes = $$('[data-step]');
+  const draw = () => {
+    const ticked = store.steps(id);
+    boxes.forEach((box) => { box.checked = ticked.includes(box.dataset.step); });
+  };
+  draw();
+  for (const box of boxes) {
     box.addEventListener('change', () => {
-      if (box.checked) ticked.add(box.dataset.step); else ticked.delete(box.dataset.step);
-      store.setSteps(id, [...ticked]);
+      // Read again: another tab may have ticked other steps.
+      const others = store.steps(id).filter((step) => step !== box.dataset.step);
+      store.setSteps(id, box.checked ? [...others, box.dataset.step] : others);
     });
   }
+  onLeave(store.onChange((key) => { if (key === 'steps') draw(); }));
 }
 
 // Marks the section being read in the page contents. For a lesson, also remembers it, so the

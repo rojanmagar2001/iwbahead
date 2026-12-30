@@ -9,6 +9,9 @@ const hasUnanswered = (s) => s.answered < s.count;
 // Started and left open. A reader who rated the lesson as known chose to move on.
 const isUnfinished = (s) => hasUnanswered(s) && !isConfident(s);
 
+// Marked fuzzy, but every answer says otherwise. Only a new rating can change that.
+const isOutgrown = (s) => s.rating === 'fuzzy' && s.count > 0 && s.ready === s.count;
+
 // Lessons in progress, weakest first: marked fuzzy, then most missed, then least proven.
 export function weakest(list) {
   const share = (n, s) => (s.count ? n / s.count : 0);
@@ -46,6 +49,8 @@ export function readLast(hash, courseId) {
 //   weak    { answer }  answer: go straight to its questions
 //   new
 //   answer              only unanswered questions of lessons rated as known are left
+//   rate                marked fuzzy, but every question is right by now
+//   labs                no lesson: all are skipped and there is nothing to review
 //   done                no lesson
 export function recommend({ list, due = {}, last }) {
   const fresh = nextNew(list);
@@ -71,7 +76,7 @@ export function recommend({ list, due = {}, last }) {
     return advise('resume', open.lesson, `${left}${last.section ? ' This takes you back to where you stopped.' : ''}`, { section: last.section });
   }
 
-  const weak = weakest(list).find((s) => s.rating === 'fuzzy' || s.missed || isUnfinished(s));
+  const weak = weakest(list).find((s) => !isOutgrown(s) && (s.rating === 'fuzzy' || s.missed || isUnfinished(s)));
   if (weak) return advise('weak', weak.lesson, weakness(weak), { answer: weak.rating !== 'fuzzy' });
 
   if (fresh) {
@@ -81,6 +86,11 @@ export function recommend({ list, due = {}, last }) {
 
   const unproven = weakest(list).find(hasUnanswered);
   if (unproven) return advise('answer', unproven.lesson, `You rated it as known. ${weakness(unproven)}`);
+  const outgrown = list.find((s) => s.shown === 'learning' && isOutgrown(s));
+  if (outgrown) return advise('rate', outgrown.lesson, 'You marked it as still fuzzy, but you now get every question right. If it is clear to you, say so.');
+  if (list.length && list.every((s) => s.shown === 'skipped' && !s.answered)) {
+    return advise('labs', undefined, 'You skipped every lesson, so there is nothing to review. Practise in the labs, or open a skipped lesson below to put it back.');
+  }
   return advise('done', undefined, 'No lesson is waiting for you. Your questions come back on the Review page when they are due.');
 }
 

@@ -24,7 +24,7 @@ Constraints: no build step, no server, no tracking, no runtime dependencies. Fol
 - [x] Works offline after one visit, and can be installed.
 - [x] A quiet reminder to back up progress.
 - [x] Accessibility pass: keyboard, focus, contrast, both themes, 390px.
-- [ ] Independent review of the whole change, then fixes.
+- [x] Independent review of the whole change, then fixes.
 
 ## Contracts
 

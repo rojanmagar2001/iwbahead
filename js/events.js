@@ -105,5 +105,6 @@ export function listen(redraw) {
       openSearch();
     }
   });
+  addEventListener('storage', (e) => store.changedElsewhere(e.key));
   store.onChange((key) => { if (key === 'cards') updateBadge(); });
 }
