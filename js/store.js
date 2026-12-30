@@ -78,6 +78,12 @@ export function onChange(fn) {
   return () => watchers.delete(fn);
 }
 
+// Another tab saved something. name: the localStorage key, or null when all of it was cleared.
+export function changedElsewhere(name) {
+  const keys = name === null ? Object.keys(KEYS) : name.startsWith(PREFIX) ? [name.slice(PREFIX.length)] : [];
+  keys.forEach((key) => watchers.forEach((fn) => fn(key)));
+}
+
 function read(key) {
   if (unsaved.has(key)) return unsaved.get(key);
   try {

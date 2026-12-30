@@ -22,6 +22,8 @@ const ACTIONS = {
     : [`Read again: ${a.lesson.short}`, url('lesson', a.lesson.id)]),
   new: (a) => [`Start: ${a.lesson.short}`, url('lesson', a.lesson.id)],
   answer: (a) => [`Answer questions: ${a.lesson.short}`, url('lesson', a.lesson.id, QUIZ_ID)],
+  rate: (a) => [`Rate it again: ${a.lesson.short}`, url('lesson', a.lesson.id, 'rate-h')],
+  labs: () => ['Go to the labs', url('labs')],
   done: () => ['Go to Review', url('review')],
 };
 

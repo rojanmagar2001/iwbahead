@@ -1,7 +1,7 @@
 // Review: the questions that are due.
 import { $, icon } from '../dom.js';
 import {
-  dueCards, findCard, loadDoc, nextLesson, page, plural, savedId, standings, state, stillHere, url,
+  dueCards, findCard, inDays, loadDoc, nextLesson, page, plural, savedId, standings, state, stillHere, url,
 } from '../context.js';
 import { practiceIds, weakest, weakness } from '../guidance.js';
 import { linkRows } from '../parts.js';
@@ -110,9 +110,9 @@ function returns() {
   const first = Math.min(...later);
   const count = later.filter((due) => store.daysUntil(due) === store.daysUntil(first)).length;
   const days = store.daysUntil(first);
-  const when = days === 1 ? 'tomorrow' : `in ${days} days`;
+  const when = days === 1 ? 'tomorrow' : inDays(days);
   const date = new Date(first).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-  return `The next ${count === 1 ? 'question returns' : `${count} questions return`} ${when}, on ${date}.`;
+  return `The next ${count === 1 ? 'question returns' : `${count} questions return`} ${when}${days ? `, on ${date}` : ''}.`;
 }
 
 function summary(session, more) {

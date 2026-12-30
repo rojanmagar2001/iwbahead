@@ -100,6 +100,8 @@ export function advice(list = standings()) {
 }
 
 export const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
+// Until a question returns. A card can be due later today after travelling east.
+export const inDays = (n) => (n ? `in ${plural(n, 'day')}` : 'later today');
 
 /* ---------- Page lifetime ---------- */
 

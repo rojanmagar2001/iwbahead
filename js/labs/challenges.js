@@ -61,6 +61,7 @@ export function challenges(root, { lab, specs, state = () => ({}), onOpen = () =
   const key = uid();
   let at = -1;
   let turn = 0;
+  let again = false; // doing solved challenges again, so go through the whole list
 
   const panel = document.createElement('section');
   panel.className = 'ch';
@@ -87,6 +88,8 @@ export function challenges(root, { lab, specs, state = () => ({}), onOpen = () =
   const nextOpen = () => [...list.keys()].map((i) => (at + 1 + i) % list.length)
     .find((i) => !isSolved(list[i])) ?? -1;
 
+  const following = () => { const i = nextOpen(); return i < 0 && again && at + 1 < list.length ? at + 1 : i; };
+
   function say(text, kind = '') {
     const mine = ++turn;
     const el = part('say');
@@ -112,6 +115,7 @@ export function challenges(root, { lab, specs, state = () => ({}), onOpen = () =
 
   function open(i, focus = true) {
     at = i;
+    again = list.every(isSolved);
     const c = list[i];
     const spec = specs[c?.id];
     part('body').hidden = !c;
@@ -135,7 +139,7 @@ export function challenges(root, { lab, specs, state = () => ({}), onOpen = () =
   function solve(text) {
     const n = at + 1;
     solveLab(lab, list[at].id);
-    const next = nextOpen();
+    const next = following();
     if (live && !always) {
       open(next, false);
       say(`Challenge ${n} solved. ${next < 0 ? `That was the last one. ${finished}` : text}`, 'good');
@@ -147,7 +151,7 @@ export function challenges(root, { lab, specs, state = () => ({}), onOpen = () =
   const fail = (text) => say(text, text ? 'bad' : '');
 
   part('toggle').addEventListener('click', () => open(at >= 0 ? -1 : Math.max(0, nextOpen())));
-  part('next').addEventListener('click', () => open(Math.max(0, nextOpen())));
+  part('next').addEventListener('click', () => open(Math.max(0, following())));
   $$('[data-go]', panel).forEach((b) => b.addEventListener('click', () => open(Number(b.dataset.go))));
   part('hint').addEventListener('click', () => {
     const { hint, answer } = specs[list[at].id];

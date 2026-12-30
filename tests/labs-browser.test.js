@@ -190,6 +190,29 @@ test('old missions carry over', options, async () => {
   await close();
 });
 
+test('doing solved challenges again goes through the whole list', options, async () => {
+  const labs = Object.fromEntries(LABS.map((l) => [l.id, l.challenges.map((c) => c.id)]));
+  const { page, go, close } = await start({ saved: { labs } });
+  await go('labs/terminal');
+  await page.getByRole('button', { name: 'Do them again' }).click();
+  const { CHALLENGES } = await import('../js/labs/shell.js');
+  for (const { id, text } of LABS.find((l) => l.id === 'terminal').challenges) {
+    assert.equal(await page.locator('.ch-goal').innerText(), text);
+    await page.getByLabel('Command').fill(CHALLENGES[id].answer);
+    await page.getByLabel('Command').press('Enter');
+  }
+  await say(page).getByText('That was the last one.').waitFor();
+
+  await go('labs/subnet');
+  await page.getByRole('button', { name: 'Do them again' }).click();
+  await pick(page, 2);
+  await SOLVE.subnet[1](page);
+  await check(page);
+  await page.getByRole('button', { name: 'Next challenge' }).click();
+  assert.equal(await page.locator('.chip[aria-pressed="true"]').innerText(), '3');
+  await close();
+});
+
 test('two copies of every lab on one lesson do not clash', options, async () => {
   const twice = LABS.flatMap((l) => [l.id, l.id]).map((id) => `:::widget ${id}\n`).join('\n');
   const { page, go, errors, close } = await start({ lesson: `## Labs\n\n${twice}` });

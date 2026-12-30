@@ -1,6 +1,6 @@
 // Asks questions on a page. Lessons and the Review page both use ask().
 import { $, $$, esc, icon } from './dom.js';
-import { plural } from './context.js';
+import { inDays } from './context.js';
 import { inline } from './md.js';
 import { matches } from './questions.js';
 import * as store from './store.js';
@@ -18,8 +18,8 @@ export function ask(el, question, cardId, { onAnswer = () => {}, wrongNote }) {
 
   const returns = (right, { moved, days }) => {
     if (!right) return wrongNote;
-    return moved ? `You will see this again in ${plural(days, 'day')}.`
-      : `It is not due yet, so it still comes back in ${plural(days, 'day')}.`;
+    return moved ? `You will see this again ${inDays(days)}.`
+      : `It is not due yet, so it still comes back ${inDays(days)}.`;
   };
   // answer: HTML shown when wrong, for types that do not already show it.
   frame.grade = (right, answer = '') => {
