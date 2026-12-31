@@ -1,6 +1,11 @@
 # iwbahead
 
-"I will be ahead." A course site for systems engineering: 39 lessons, 7 guides, 10 labs that run in the browser, spaced review, a glossary and a list of outside resources. Plain HTML, CSS and JavaScript. No build step, no server, no tracking.
+"I will be ahead." A site with two courses, spaced review, glossaries and lists of outside resources.
+
+- **Systems software** (opens first): a year of 38 lessons, 9 project guides and 5 labs. You build a shell, an allocator, an async runtime, a Redis-compatible server, a storage engine and Raft. In Rust, for people who can already program.
+- **Systems engineering**: 39 lessons, 7 guides and 10 labs about running servers, networks and clouds.
+
+ Plain HTML, CSS and JavaScript. No build step, no server, no tracking.
 
 ## Put it online with GitHub Pages
 
@@ -22,10 +27,10 @@ Open `http://localhost:8000`. Opening `index.html` directly does not work, becau
 | Path | What |
 |---|---|
 | `courses/index.json` | the list of courses |
-| `courses/systems-engineer/course.json` | tracks, lesson titles, guides, resources |
-| `courses/systems-engineer/lessons/*.md` | one file per lesson |
-| `courses/systems-engineer/guides/*.md` | one file per guide |
-| `courses/systems-engineer/glossary.json` | terms |
+| `courses/<id>/course.json` | tracks, lesson titles, guides, labs, resources, and the question on the home page |
+| `courses/<id>/lessons/*.md` | one file per lesson |
+| `courses/<id>/guides/*.md` | one file per guide |
+| `courses/<id>/glossary.json` | terms |
 | `js/labs/*.js` | one file per lab |
 | `js/app.js` | the router: picks a page for the address |
 | `js/pages/*.js` | one file per page, plus search |
@@ -55,7 +60,9 @@ If you add a script, style, font or icon, add it to `offline.json`. `npm test` f
 2. Create `lessons/<id>.md` with the same `id`.
 3. Run `npm run counts`. It writes the number of questions of each lesson into `course.json`, so the home page does not have to load every lesson. Run it again whenever you add a question. The content check fails if a count is wrong.
 
-Ordinary Markdown works: headings (`##`, `###`), lists, tables, links, quotes and code. Use `console` as the code language for a terminal session; lines starting with `$ ` are commands. Link to other pages with `[text](lesson:dns)`, `guide:home-lab`, `lab:subnet` or `page:review`.
+Ordinary Markdown works: headings (`##`, `###`), lists, tables, links, quotes and code. Use `console` as the code language for a terminal session; lines starting with `$ ` are commands. Link to other pages with `[text](lesson:dns)`, `guide:home-lab`, `lab:subnet`, `page:review` or `course:systems-engineer`.
+
+`npm run code` compiles every `rust` and `c` block, and runs those with a `main`. Write ```` ```rust build ```` for a program that must not be run, and ```` ```rust fails ```` for one that must not compile. The `libc` crate is available.
 
 Teaching blocks:
 
@@ -117,6 +124,7 @@ npm test                     # unit tests and content check, nothing to install
 node tests/content.mjs --strict   # also fails if the right option is too often the longest
 npm run counts               # updates the question counts in course.json
 npm run smoke                # opens every page in a browser
+npm run code                 # compiles the Rust and C in the lessons, needs cargo and gcc
 ```
 
 `npm run smoke` also cuts the connection and changes files on a test server, to check the offline copy. The browser tests need Playwright, which is not part of the repository: `npm install --no-save playwright && npx playwright install chromium`. GitHub runs all of these except `--strict` on every push and pull request.
@@ -129,7 +137,7 @@ The home page reminds a reader to save a file when there is progress to lose and
 
 ## Add another course
 
-Create `courses/<id>/` with the same files, then add it to `courses/index.json`. The site opens the first course by default. The others are at `#/<id>`, and with more than one course the home page shows a switcher.
+Create `courses/<id>/` with the same files, then add it to `courses/index.json`. In `course.json`, `labs` lists the labs it shows, `guidesPage` names the guides page, and a track can have a `phase`. The site opens the first course by default. The others are at `#/<id>`, and with more than one course the home page shows a switcher.
 
 ## Fonts
 

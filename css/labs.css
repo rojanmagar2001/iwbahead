@@ -35,3 +35,41 @@
   .ch-count { display: block; margin: 0; }
   .ch-toggle { padding-inline: 0.8rem; }
 }
+
+/* Labs of the systems software course */
+.lab h4 { margin: 0 0 0.6rem; display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; }
+.lab h4 small { font-weight: 400; color: var(--soft); }
+.lab .btn:disabled { opacity: 0.5; cursor: default; }
+.cells { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; max-width: 30rem; margin-bottom: 1.1rem; }
+.cells i { aspect-ratio: 1; border-radius: 3px; display: grid; place-items: center; background: color-mix(in oklab, var(--text) 10%, transparent); }
+.cells i:nth-child(8n + 1):not(:nth-child(16n + 1)) { margin-left: 3px; }
+.cells .miss { background: var(--bad); }
+.cells .miss::after { content: ''; width: 34%; aspect-ratio: 1; border-radius: 50%; background: var(--raise); }
+.cores, .runs, .raft { display: grid; gap: 0.75rem; margin-bottom: 1.1rem; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); }
+.runs { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.raft { grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr)); }
+.lab .core, .lab .run, .lab .peer { margin: 0; }
+.core, .run, .peer { border-radius: 8px; padding: 0.8rem; border: 1.5px solid transparent; background: color-mix(in oklab, var(--text) 7%, transparent); }
+.core ol, .run ul { list-style: none; padding: 0; margin: 0 0 0.8rem; }
+.core li { padding: 0.15rem 0.4rem; border-radius: 4px; color: var(--soft); }
+.core .now { background: var(--yellow); color: var(--ink); }
+.core .now code { background: none; color: inherit; }
+.core .row { margin: 0; }
+.trace:empty { display: none; }
+.run ul { margin: 0; }
+.run.read { border-color: var(--link); }
+.peer { display: grid; gap: 0.5rem; align-content: start; }
+.peer.leader { border-color: var(--text); }
+.lab .peer p, .lab .peer h4 { margin: 0; }
+.peer .btn { width: 100%; padding-inline: 0.5rem; }
+.entries { list-style: none; display: flex; flex-wrap: wrap; gap: 0.25rem; padding: 0; margin: 0; min-height: 1.9rem; }
+.entries li { min-width: 1.8rem; margin: 0; text-align: center; border: 1.5px dashed var(--text); border-radius: 4px; }
+.entries .kept { border-style: solid; background: var(--text); color: var(--ground); }
+.entries .none { border: 0; color: var(--soft); }
+.crash .moves { display: flex; gap: 0.4rem; white-space: nowrap; }
+.crash .broken { color: var(--bad); font-weight: 600; }
+.crash .fine { color: var(--ok); }
+@media (max-width: 40rem) {
+  .crash .moves { flex-direction: column; align-items: start; }
+  .crash :is(th, td) { padding-right: 0.5rem; overflow-wrap: normal; }
+}

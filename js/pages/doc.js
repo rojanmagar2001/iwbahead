@@ -49,7 +49,7 @@ export async function doc(kind, id) {
 
 function header(item, isLesson) {
   const parent = isLesson ? `<a href="${url()}">Lessons</a> / ${item.track.title}`
-    : `<a href="${url('guides')}">Guides</a>`;
+    : `<a href="${url('guides')}">${state.course.guidesPage.title}</a>`;
   return `<header class="band"><div class="wrap"><p class="crumb">${parent}</p>
     <h1>${item.title}</h1><p class="sum">${item.sum}</p>
     <p class="meta">${item.min} minutes to read${isLesson ? '. The practice takes longer.' : ''}</p>
@@ -63,7 +63,7 @@ const trackTally = (item) => tally(standings(item.track.lessons)) || 'All new';
 // The rest of the track, or all guides.
 function siblings(item, kind) {
   const isLesson = kind === 'lesson';
-  const title = isLesson ? item.track.title : 'Guides';
+  const title = isLesson ? item.track.title : state.course.guidesPage.title;
   const links = (isLesson ? item.track.lessons : state.course.guides).map((s) => {
     const current = s === item ? ' aria-current="page"' : '';
     const mark = isLesson ? `<span class="mark">${jack(standing(s).shown)}</span>` : '';

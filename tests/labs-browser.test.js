@@ -56,13 +56,16 @@ async function start({ saved = {}, lesson } = {}) {
     errors,
     async go(address) {
       await page.goto('about:blank');
-      await page.goto(`${base}/#/systems-engineer/${address}`);
+      await page.goto(`${base}/#/${courseOf(address)}/${address}`);
       await page.locator('.ch').first().waitFor();
     },
     solved: () => page.evaluate(() => JSON.parse(localStorage.getItem('iwb:labs')) ?? {}),
     close: () => context.close(),
   };
 }
+
+const NEWER = ['cache-walk', 'interleave', 'crash', 'lsm', 'raft'];
+const courseOf = (address) => (NEWER.some((l) => address === `labs/${l}`) ? 'systems-software' : 'systems-engineer');
 
 const say = (page) => page.locator('.ch-say');
 const check = (page) => page.getByRole('button', { name: 'Check', exact: true }).click();
@@ -90,6 +93,24 @@ const SOLVE = {
   }],
   slo: [3, async (page) => page.getByLabel('Time until the budget is gone').fill('7.2 hours')],
   cron: [2, async (page) => page.getByLabel('Schedule').fill('30 8 * * mon-fri')],
+  'cache-walk': [2, async (page) => page.getByLabel('Cache').selectOption('16')],
+  interleave: [3, async (page) => {
+    for (const n of [1, 1, 2, 2]) await page.getByRole('button', { name: `Step thread ${n}` }).press('Enter');
+  }],
+  crash: [2, async (page) => {
+    const up = (name) => page.getByRole('button', { name: `Move up: ${name}` }).press('Enter');
+    for (let i = 0; i < 2; i++) await up('Write the record');
+    for (let i = 0; i < 2; i++) await up('Sync the log');
+  }],
+  lsm: [2, async (page) => {
+    for (const name of ['Put', 'Flush the memtable', 'Delete', 'Get']) await page.getByRole('button', { name, exact: true }).press('Enter');
+  }],
+  raft: [1, async (page) => {
+    const press = (name) => page.getByRole('button', { name }).press('Enter');
+    await press('Timer runs out, server 1');
+    await press('Change side, server 1');
+    await press('Timer runs out, server 2');
+  }],
   raid: [2, async (page) => {
     await page.getByLabel('Layout').selectOption('6');
     await page.getByLabel('Disks').selectOption('6');
@@ -140,7 +161,11 @@ test('one challenge in every lab, saved after a reload', options, async () => {
     assert.equal(await page.locator('.ch-count').innerText(), `1 of ${n} solved`, lab.id);
     assert.match(await page.locator(`[data-count="${lab.id}"]`).innerText(), new RegExp(`1/${n}`));
   }
-  assert.match(await page.locator('.lab-total').innerText(), /^10 of \d+ challenges/);
+  // The total counts only the labs of the open course.
+  for (const [lab, done] of [['raid', LABS.length - NEWER.length], ['raft', NEWER.length]]) {
+    await go(`labs/${lab}`);
+    assert.match(await page.locator('.lab-total').innerText(), new RegExp(`^${done} of \\d+ challenges`));
+  }
   assert.deepEqual(errors, []);
   await close();
 });

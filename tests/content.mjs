@@ -1,7 +1,7 @@
 // Checks the course files: ids match files, links lead somewhere, quizzes can be read.
 // `--strict` also fails when the right option is too often the longest one.
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { LABS } from '../js/labs/index.js';
+import { LABS, findLab } from '../js/labs/index.js';
 import { inline, render, setLinker } from '../js/md.js';
 
 const MOST_LONGEST = 0.45;
@@ -89,10 +89,13 @@ function checkCourse(id) {
   const { guides, resources } = course;
   repeats(dir, [...lessons, ...guides].map((x) => x.id)); // saved data does not tell them apart
   repeats(dir, resources.map((r) => r.id));
+  repeats(dir, course.labs);
+  course.labs.filter((l) => !findLab(l)).forEach((l) => report(dir, `there is no lab "${l}"`));
 
   const targets = new Set([
     ...lessons.map((l) => `lesson:${l.id}`), ...guides.map((g) => `guide:${g.id}`),
-    ...LABS.map((l) => `lab:${l.id}`), ...PAGES.map((p) => `page:${p}`),
+    ...course.labs.map((l) => `lab:${l}`), ...PAGES.map((p) => `page:${p}`),
+    ...courses.map((c) => `course:${c}`),
   ]);
   for (const lesson of checkFiles(dir, 'lesson', lessons)) {
     const found = checkDoc(dir, 'lesson', lesson, targets);
@@ -102,6 +105,12 @@ function checkCourse(id) {
     }
   }
   for (const guide of checkFiles(dir, 'guide', guides)) checkDoc(dir, 'guide', guide, targets);
+  setLinker((href) => {
+    if (!targets.has(href)) report(dir, `taste: the link "${href}" leads nowhere`);
+    return href;
+  });
+  course.taste.options.forEach((o) => inline(o.why));
+  if (course.taste.options.filter((o) => o.right).length !== 1) report(dir, 'taste needs one right option');
 
   for (const l of lessons) {
     for (const link of l.links) {
@@ -125,6 +134,8 @@ const folders = readdirSync(new URL('courses/', root), { withFileTypes: true })
 repeats('courses/index.json', courses);
 folders.filter((f) => !courses.includes(f)).forEach((f) => report('courses/index.json', `"${f}" is missing`));
 courses.forEach(checkCourse);
+LABS.filter((l) => !courses.some((c) => json(`courses/${c}/course.json`).labs.includes(l.id)))
+  .forEach((l) => report('js/labs', `no course lists the lab "${l.id}"`));
 
 const ratio = count.choice ? count.longest / count.choice : 0;
 const percent = `${Math.round(ratio * 100)}%`;

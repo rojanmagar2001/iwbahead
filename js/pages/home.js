@@ -1,19 +1,12 @@
 // Home: the patch panel.
 import { $, $$, esc, icon, jack } from '../dom.js';
 import { advice, main, onLeave, plural, standings, state, url } from '../context.js';
-import { LABS } from '../labs/index.js';
+import { courseLabs } from '../labs/index.js';
 import { NAMES, tally } from '../mastery.js';
+import { inline } from '../md.js';
 import { linkRows } from '../parts.js';
 import { QUIZ_ID } from '../quiz.js';
 import * as store from '../store.js';
-
-const TASTE = [
-  ['Memory', () => 'Not memory. If that ran out, programs would be killed and the disk would not complain.'],
-  ['Inodes', () => `Yes. Every file needs an inode, and the number is usually fixed when the filesystem is made.
-    Millions of tiny files use them up. The full story is in
-    <a href="${url('lesson', 'storage')}">Disks and filesystems</a>.`],
-  ['Permission', () => 'Not permission. That gives a different error: "Permission denied".'],
-];
 
 // What the button says and where it goes, for each kind of advice from guidance.js.
 const ACTIONS = {
@@ -44,7 +37,7 @@ function intro(list, next) {
   const fresh = list.filter((s) => s.shown === 'new').length;
   const text = known
     ? `Your ${list.length} lessons: ${known}${fresh ? `, ${fresh} new` : ''}.`
-    : `${course.intro} ${course.lessons.length} short lessons, ${LABS.length} labs that run in this page,
+    : `${course.intro} ${course.lessons.length} lessons, ${course.labs.length} labs that run in this page,
       and about ${hours} hours of reading. Free, with no account.`;
   return `<div class="wrap intro"><div><h1>I will be ahead.</h1><p class="where">${text}</p></div>
     <div class="lede">${nextUp(next)}</div></div>`;
@@ -72,7 +65,7 @@ function port(s, next) {
 function unit(track, list, next) {
   const own = list.filter((s) => s.lesson.track === track);
   return `<section class="unit" style="--c:var(--${track.color})" aria-labelledby="t-${track.id}">
-    <h3 id="t-${track.id}">${track.title}<small>${tally(own) || plural(own.length, 'lesson')}</small></h3>
+    <h3 id="t-${track.id}">${track.title}<small>${track.phase ? `${track.phase}: ` : ''}${tally(own) || plural(own.length, 'lesson')}</small></h3>
     <ol>${own.map((s) => port(s, next)).join('')}</ol>
   </section>`;
 }
@@ -105,9 +98,9 @@ function checks(list) {
 const taste = () => `<section class="taste"><h2>Every lesson starts with a question</h2>
   <div class="prose"><p>You guess, then you compare. It feels slower than reading and you remember more.
     Try one:</p>
-    <p class="q">A disk is 33% full, but the server says "No space left on device". What ran out?</p></div>
-  <div class="opts" id="taste">${TASTE.map(([t], i) => `
-    <button type="button" class="opt" data-i="${i}">${t}</button>`).join('')}</div>
+    <p class="q">${state.course.taste.q}</p></div>
+  <div class="opts" id="taste">${state.course.taste.options.map(({ text }, i) => `
+    <button type="button" class="opt" data-i="${i}">${text}</button>`).join('')}</div>
   <p id="taste-a" aria-live="polite"></p></section>`;
 
 function backupReminder() {
@@ -121,7 +114,7 @@ function backupReminder() {
       <button type="button" class="link" id="not-now">Not now</button></div></section>`;
 }
 
-const labRows = () => LABS.slice(0, 5)
+const labRows = () => courseLabs(state.course).slice(0, 5)
   .map((l) => ({ href: url('labs', l.id), title: l.title, text: l.about }));
 const guideRows = () => state.course.guides
   .map((g) => ({ href: url('guide', g.id), title: g.title, text: g.sum }));
@@ -142,8 +135,8 @@ export function home() {
       ${checks(list)}
       ${taste()}
       <section><h2>Labs you can use right now</h2>${linkRows(labRows())}
-        <p><a href="${url('labs')}">See all ${LABS.length} labs</a></p></section>
-      <section><h2>Guides to keep open while you work</h2>${linkRows(guideRows())}</section>
+        <p><a href="${url('labs')}">See all ${state.course.labs.length} labs</a></p></section>
+      <section><h2>${state.course.guidesPage.title} to keep open while you work</h2>${linkRows(guideRows())}</section>
     </div>`;
   startBackup();
   startTaste();
@@ -174,9 +167,9 @@ function startTaste() {
     const button = e.target.closest('[data-i]');
     if (!button) return;
     $$('.opt', $('#taste')).forEach((x) => x.classList.remove('right', 'wrong'));
-    const [name, why] = TASTE[button.dataset.i];
-    button.classList.add(name === 'Inodes' ? 'right' : 'wrong');
-    $('#taste-a').innerHTML = why();
+    const { right, why } = state.course.taste.options[button.dataset.i];
+    button.classList.add(right ? 'right' : 'wrong');
+    $('#taste-a').innerHTML = inline(why);
   });
 }
 

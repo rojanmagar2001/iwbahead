@@ -121,9 +121,66 @@ export const LABS = [
       { id: 'compare', text: 'You have twelve disks of 8 TB each. How many more usable TB does RAID 6 give than RAID 10?' },
     ],
   },
+  {
+    id: 'cache-walk',
+    title: 'Walk through a cache',
+    about: 'Read a table in different orders, and see which visits have to go to memory.',
+    challenges: [
+      { id: 'by-row', text: 'The whole table is read by row. How many misses are there?' },
+      { id: 'column-fits', text: 'Read the table by column. Choose the smallest cache with which this causes no more misses than reading by row.' },
+      { id: 'strips', text: 'The cache has only 4 lines, and you may not read by row. Find a way with just 32 misses.' },
+      { id: 'total', text: 'A hit takes 1 ns and a miss takes 100 ns. How long does it take to read the whole table by row?' },
+    ],
+  },
+  {
+    id: 'interleave',
+    title: 'Two threads, step by step',
+    about: 'You are the scheduler. Find the order in which correct-looking code goes wrong.',
+    challenges: [
+      { id: 'lose-one', text: 'Two threads each add 1 to count. Make the result 1.' },
+      { id: 'orders', text: 'Each of the two threads runs its three steps in order. In how many ways can the six steps be mixed?' },
+      { id: 'both-zero', text: 'Each thread stores 1 in its own variable, then reads the other one. Make both read 0.' },
+      { id: 'with-seqcst', text: 'Now the same program uses SeqCst everywhere. Which result has become impossible?' },
+    ],
+  },
+  {
+    id: 'crash',
+    title: 'Pull the plug',
+    about: 'Put the steps of a commit in order, and see what survives a crash at every point.',
+    challenges: [
+      { id: 'kill', text: 'Without any sync, find an order that survives kill -9 at every point. The client must get its answer, and the page must change.' },
+      { id: 'power', text: 'Use all six steps, and survive a power failure at every point.' },
+      { id: 'fast', text: 'Survive a power failure at every point with all six steps, and answer the client as early as possible.' },
+      { id: 'no-log', text: 'Someone wants to do without a log: change the page, sync it, then answer. Why is that not safe?' },
+    ],
+  },
+  {
+    id: 'lsm',
+    title: 'Grow an LSM tree',
+    about: 'Put, delete, flush and compact, and count how many files a read has to open.',
+    challenges: [
+      { id: 'three-reads', text: 'Without Bloom filters, find a key with a get that has to read three files.' },
+      { id: 'hidden', text: 'Read a key that was deleted while an older file still holds its value.' },
+      { id: 'gone', text: 'Delete a key so thoroughly that neither its value nor its tombstone is left anywhere. Keep at least one other key in a file.' },
+      { id: 'amplify', text: 'You put 8 different keys, and then compact. How many entries were written to files in total?' },
+    ],
+  },
+  {
+    id: 'raft',
+    title: 'Five servers and a broken cable',
+    about: 'Hold elections, split the network, and try to make Raft lose a write.',
+    challenges: [
+      { id: 'two-leaders', text: 'Get two servers to believe that they are the leader, at the same time.' },
+      { id: 'uncommitted', text: 'Make a leader accept a write that it cannot commit.' },
+      { id: 'refused', text: 'Make a server lose an election because its log is out of date, although it can reach a majority.' },
+      { id: 'overwritten', text: 'Get an entry onto at least three servers, and then make it vanish from all five. Raft allows this, because it was never committed.' },
+    ],
+  },
 ];
 
 export const findLab = (id) => LABS.find((l) => l.id === id);
+// The labs of one course, in the order its course.json lists them.
+export const courseLabs = (course) => course.labs.map(findLab);
 
 // The terminal used to save only how many missions were done, in order.
 export function carryMissions() {
