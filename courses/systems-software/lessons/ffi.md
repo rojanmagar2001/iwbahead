@@ -1,5 +1,7 @@
 :::predict
 ```c
+#include <string.h>
+
 char *name(void) {
     char buf[32];
     strcpy(buf, "worker-1");

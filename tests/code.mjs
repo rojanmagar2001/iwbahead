@@ -56,7 +56,7 @@ async function check({ lang, mode, code }, n, libc) {
   const built = lang === 'rust'
     ? await run('rustc', ['--edition', '2024', '-O', '-A', 'warnings', '--crate-type', main ? 'bin' : 'lib', 
       '--extern', `libc=${libc}`, '-o', 'out', source], dir)
-    : await run('gcc', ['-std=gnu11', '-Wall', '-Wno-unused', ...(main ? [] : ['-c']), '-pthread', '-o', 'out', source], dir);
+    : await run('gcc', ['-Werror=implicit-function-declaration', '-std=gnu11', '-Wall', '-Wno-unused', ...(main ? [] : ['-c']), '-pthread', '-o', 'out', source], dir);
   if (mode === 'fails') return built.ok ? 'compiles, but should not' : '';
   if (!built.ok) return built.text;
   if (!main || mode === 'build') return '';
