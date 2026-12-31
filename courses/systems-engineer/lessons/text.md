@@ -80,19 +80,41 @@ sudo journalctl -u ssh | grep 'Failed password' | grep -oE '[0-9]+(\.[0-9]+){3}'
 
 :::quiz
 ? Why does sort come before uniq -c?
-- uniq needs numbers
+- uniq refuses input that is not in alphabetical order
 + uniq only merges lines that are next to each other
-- It makes output prettier
+- uniq -c shows only the counts for the first lines
 > Without sorting, each separated group is counted on its own.
 ? In the log format above, what does awk '$9 == 404 {print $7}' print?
 + The path of every request that got a 404
-- The number of 404s
-- Line 404
-> The condition filters, then the block runs for each matching line.
+- The number of 404s for each path
+- The full log line of every 404
+> The condition filters, then the block runs for each matching line. $7 is the path.
 ? Errors per minute go 0, 0, 0, 214, 230. What does that shape suggest?
-- A slow leak
+- A memory leak that gets a little worse each minute
 + One event, such as a deploy or a failed dependency
-- Normal daily traffic
+- Traffic that is climbing towards its daily peak
 > Steps come from events. Ramps come from things filling up.
+? Fill the gap so that the most common address comes first: `awk '{print $1}' access.log | sort | uniq -c | ____ | head`
+= sort -rn
+= sort -nr
+= sort -r -n
+= sort -n -r
+= sort -k1,1nr
+= sort -k1,1rn
+= sort -k1nr
+= sort -k1rn
+= sort -rnk1
+= sort -nrk1
+= sort -rn -k1
+= sort -nr -k1
+= sort -k1 -rn
+= sort -k1 -nr
+= sort --numeric-sort --reverse
+= sort --reverse --numeric-sort
+= sort -rh
+= sort -hr
+> -n compares the counts as numbers and -r puts the largest first. This pipeline answers "which X is most common" for any X.
+? Checkout fails for some users. You have an Nginx access log with the path in `$7` and the status in `$9`. How do you find which pages fail most? Say what each step does.
+~ Use awk to keep lines where `$9 >= 500` and print `$7`. Then sort puts equal paths together, uniq -c counts them, sort -rn puts the largest count first, and head keeps the top ten.
+> Filter, pick a column, group, count, rank. Change the condition or the column and the same steps answer a different question.
 :::
-

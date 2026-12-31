@@ -1,0 +1,37 @@
+/* The challenge panel above each lab, and small fixes to the labs. Colours come from site.css. */
+.ch { margin-bottom: 1.4rem; padding-bottom: 1.1rem; border-bottom: 1px solid var(--line); }
+.ch-head { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; align-items: center; justify-content: space-between; }
+.lab .ch-head p { margin: 0; }
+.ch-count { margin-left: 0.5rem; color: var(--soft); }
+.ch-body { margin-top: 0.8rem; padding: 1.1rem 1.2rem; border: 1.5px solid var(--line); border-radius: 10px; background: color-mix(in oklab, var(--c, var(--aqua)) var(--tint), var(--ground)); }
+.ch-body .chips { margin-bottom: 0.9rem; }
+.ch-body .chip { display: inline-flex; align-items: center; justify-content: center; gap: 0.25rem; min-width: 2.75rem; min-height: 2.75rem; padding: 0.2rem 0.7rem; }
+.ch-body .chip .ico { display: none; width: 1em; height: 1em; stroke-width: 3; }
+.ch-body .chip.done .ico { display: block; }
+.ch-body .quiet { box-shadow: inset 0 0 0 1.5px color-mix(in oklab, var(--text) 40%, transparent); }
+.ch-goal { font: 650 1.12rem/1.4 Archivo, sans-serif; max-width: 40rem; }
+.lab .ch-body .row { margin-bottom: 0; }
+.ch-field { display: grid; gap: 0.3rem; margin-bottom: 0.9rem; justify-items: start; }
+.ch-in { display: inline-flex; align-items: center; gap: 0.6rem; }
+.ch-field .in { background: var(--raise); }
+.ch-field select { width: 100%; }
+.lab .ch-tip { margin: 0.9rem 0 0; }
+.ch-tip:empty, .ch-say:empty { display: none; }
+.lab .ch-say { margin: 0.8rem 0 0; font-weight: 600; }
+.ch-say.good { color: var(--ok); }
+.ch-say.bad { color: var(--bad); }
+.lab input.in.short { width: 5rem; }
+.lab .term-foot { margin: 0.8rem 0 0; }
+
+/* The list on the Labs page */
+.lab-nav a { position: relative; justify-content: space-between; }
+.lab-nav small { color: var(--soft); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.lab-nav a[aria-current] small { color: inherit; }
+
+@media (max-width: 38rem) {
+  .lab { padding: 1rem; }
+  .ch-body { padding: 0.9rem; }
+  .ch-head { flex-wrap: nowrap; }
+  .ch-count { display: block; margin: 0; }
+  .ch-toggle { padding-inline: 0.8rem; }
+}

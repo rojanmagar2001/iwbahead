@@ -95,20 +95,34 @@ Use the `kind` cluster from the last lesson. For each one, read the status and t
 :::
 
 :::quiz
-? A pod is Running but gets no traffic. Which probe failed?
+? A pod is Running and never restarts, but gets no traffic. Which probe failed?
 + Readiness
 - Liveness
 - Startup
-> A failing liveness probe would restart it.
+- None, or the pod would not be Running
+> A failing liveness or startup probe would restart the container.
 ? Exit code 137 with reason OOMKilled. What happened?
-- A bug returned 137
+- The app hit a bug and ended itself with that code
 + The container passed its memory limit
-- The node rebooted
-> 137 is 128 plus 9, and 9 is SIGKILL.
+- The CPU limit was passed for too long
+> 137 is 128 plus 9, and 9 is SIGKILL. Passing a CPU limit only slows the container.
 ? Nodes are at 12% CPU, but new pods stay Pending for "Insufficient cpu". Why?
-- The metrics are wrong
+- The limits of the existing pods add up to more than the nodes have
 + Existing pods have reserved nearly all of it through requests
-- The pods need a GPU
+- The scheduler is waiting for newer CPU measurements
 > The scheduler works with reservations. Lower the requests to match real use.
+? The pod `web-7c9f` has one container and is in `CrashLoopBackOff`. Write the command that shows the logs of the last run that died.
+= kubectl logs web-7c9f --previous
+= kubectl logs web-7c9f -p
+= kubectl logs --previous web-7c9f
+= kubectl logs -p web-7c9f
+= kubectl logs pod/web-7c9f --previous
+= kubectl logs pod/web-7c9f -p
+= kubectl logs --previous pod/web-7c9f
+= kubectl logs -p pod/web-7c9f
+> Without `--previous` you see the current run, which may have just started and logged nothing yet.
+? You roll out a version that starts but cannot answer any request. What happens to your users with no readiness probe, and with an honest one?
+~ Without a probe, each new pod counts as ready the moment it starts, so the rollout replaces all the working pods and the site goes down. With one, the new pods never become ready, the rollout stops, and the old pods keep serving.
+> Key points: a rollout waits for ready, and only the probe can tell it what ready means.
 :::
 

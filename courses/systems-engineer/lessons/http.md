@@ -71,17 +71,24 @@ Each number counts from the start. A large gap between `tls` and `first byte` is
 ? Nginx returns 502. The app is stopped. If you start it but it is very slow, what might you see instead?
 - 404
 + 504
-- 301
+- 429
 > 502 is no usable answer. 504 is no answer in time.
 ? curl says "unable to get local issuer certificate" but browsers are happy. Cause?
-- The certificate expired
+- The certificate has expired, and browsers allow a few extra days
 + The server does not send the intermediate certificate
-- DNS is wrong
-> Configure the full chain file on the server.
+- The certificate is for another name, and only curl checks that
+> Browsers can fetch or remember the missing certificate. Configure the full chain file on the server.
 ? What is the difference between 401 and 403?
 + 401: not identified. 403: identified, not allowed
-- They mean the same
-- 401 is a server fault
+- 401: identified, not allowed. 403: not identified
+- 401: blocked by the proxy. 403: blocked by the app
 > Logging in can fix a 401. It will not fix a 403.
+? A client sends requests too fast, and the server turns it away for that reason. Which status code should it get?
+= 429
+= http 429
+= 429 too many requests
+> 429 starts with 4, so the client should change something: slow down, then try again later.
+? The `curl` timing command prints dns 0.01, tcp 0.03, tls 0.07, first byte 2.40, total 2.45. Where did the time go, and what do you look at next?
+~ The numbers count from the start, so DNS, TCP and TLS were done after 0.07 seconds. The server then took about 2.3 seconds to produce the first byte. Look at the app and what it waits for, such as the database, and not at the network.
+> The gap between two numbers is what matters. The gap from tls to first byte is mostly the server thinking.
 :::
-

@@ -4,61 +4,61 @@
   "intro": "Learn systems engineering from the power button up.",
   "tracks": [
     { "id": "machine", "title": "The machine", "color": "orange", "lessons": [
-      { "id": "the-job", "title": "What a systems engineer does", "short": "The job", "min": 8, "sum": "The work, the skills it needs, and how to use this course.", "links": ["roadmap", "sre-book"] },
-      { "id": "boot", "title": "From power button to login prompt", "short": "Boot", "min": 10, "sum": "What runs between pressing the button and seeing a prompt, and where each stage can fail.", "links": ["arch-boot", "ostep"] },
-      { "id": "processes", "title": "Processes and memory", "short": "Processes", "min": 14, "sum": "How one machine runs hundreds of programs, and what to look at when it struggles.", "links": ["ostep", "ate-my-ram", "man7"] },
-      { "id": "storage", "title": "Disks and filesystems", "short": "Storage", "min": 14, "sum": "Where bytes live, why a disk can be full with space left, and what RAID does and does not protect.", "links": ["ostep", "man7"] }
+      { "id": "the-job", "title": "What a systems engineer does", "short": "The job", "min": 8, "questions": 4, "sum": "The work, the skills it needs, and how to use this course.", "links": ["roadmap", "sre-book"] },
+      { "id": "boot", "title": "From power button to login prompt", "short": "Boot", "min": 10, "questions": 5, "sum": "What runs between pressing the button and seeing a prompt, and where each stage can fail.", "links": ["arch-boot", "ostep"] },
+      { "id": "processes", "title": "Processes and memory", "short": "Processes", "min": 14, "questions": 5, "sum": "How one machine runs hundreds of programs, and what to look at when it struggles.", "links": ["ostep", "ate-my-ram", "man7"] },
+      { "id": "storage", "title": "Disks and filesystems", "short": "Storage", "min": 14, "questions": 5, "sum": "Where bytes live, why a disk can be full with space left, and what RAID does and does not protect.", "links": ["ostep", "man7"] }
     ] },
     { "id": "linux", "title": "Linux", "color": "yellow", "lessons": [
-      { "id": "shell", "title": "Working in the shell", "short": "Shell", "min": 20, "sum": "Move around, read files and join small tools together, in a terminal on this page.", "links": ["tlcl", "missing", "bandit", "explainshell"] },
-      { "id": "permissions", "title": "Users and permissions", "short": "Permissions", "min": 12, "sum": "Who can read, change and run what, and how to fix \"Permission denied\" without chmod 777.", "links": ["tlcl", "bandit"] },
-      { "id": "text", "title": "Reading logs with pipes", "short": "Logs and text", "min": 14, "sum": "Answer real questions from a log file with grep, awk, sort and uniq.", "links": ["tlcl", "missing", "explainshell"] },
-      { "id": "services", "title": "Services with systemd", "short": "Services", "min": 14, "sum": "Keep a program running, restart it when it dies, and read what it said.", "links": ["arch-systemd", "do-tutorials"] },
-      { "id": "packages", "title": "Packages and updates", "short": "Packages", "min": 9, "sum": "Install software you can trust, know which version you run, and update without surprises.", "links": ["debian-ref", "do-tutorials"] }
+      { "id": "shell", "title": "Working in the shell", "short": "Shell", "min": 20, "questions": 5, "sum": "Move around, read files and join small tools together, in a terminal on this page.", "links": ["tlcl", "missing", "bandit", "explainshell"] },
+      { "id": "permissions", "title": "Users and permissions", "short": "Permissions", "min": 12, "questions": 5, "sum": "Who can read, change and run what, and how to fix \"Permission denied\" without chmod 777.", "links": ["tlcl", "bandit"] },
+      { "id": "text", "title": "Reading logs with pipes", "short": "Logs and text", "min": 14, "questions": 5, "sum": "Answer real questions from a log file with grep, awk, sort and uniq.", "links": ["tlcl", "missing", "explainshell"] },
+      { "id": "services", "title": "Services with systemd", "short": "Services", "min": 14, "questions": 5, "sum": "Keep a program running, restart it when it dies, and read what it said.", "links": ["arch-systemd", "do-tutorials"] },
+      { "id": "packages", "title": "Packages and updates", "short": "Packages", "min": 9, "questions": 4, "sum": "Install software you can trust, know which version you run, and update without surprises.", "links": ["debian-ref", "do-tutorials"] }
     ] },
     { "id": "networks", "title": "Networks", "color": "blue", "lessons": [
-      { "id": "subnets", "title": "IP addresses and subnets", "short": "Subnets", "min": 16, "sum": "Read 10.0.0.0/16 at a glance and decide which machines can talk directly.", "links": ["cf-learning", "beej"] },
-      { "id": "tcp", "title": "Ports, TCP and UDP", "short": "TCP and UDP", "min": 13, "sum": "How a connection opens, and what \"refused\" and \"timed out\" each tell you.", "links": ["beej", "hpbn"] },
-      { "id": "dns", "title": "DNS", "short": "DNS", "min": 13, "sum": "How names become addresses, and why a change seems to take hours.", "links": ["howdns", "cf-learning", "mess-dns"] },
-      { "id": "http", "title": "HTTP and TLS", "short": "HTTP and TLS", "min": 15, "sum": "Follow one web request through every hop, and read the status codes along the way.", "links": ["mdn-http", "hpbn", "ssl-config"] },
-      { "id": "routing", "title": "Routing, NAT and firewalls", "short": "Routing", "min": 13, "sum": "How packets leave your network, how replies find their way back, and what blocks them.", "links": ["cf-learning", "beej"] }
+      { "id": "subnets", "title": "IP addresses and subnets", "short": "Subnets", "min": 16, "questions": 5, "sum": "Read 10.0.0.0/16 at a glance and decide which machines can talk directly.", "links": ["cf-learning", "beej"] },
+      { "id": "tcp", "title": "Ports, TCP and UDP", "short": "TCP and UDP", "min": 13, "questions": 5, "sum": "How a connection opens, and what \"refused\" and \"timed out\" each tell you.", "links": ["beej", "hpbn"] },
+      { "id": "dns", "title": "DNS", "short": "DNS", "min": 13, "questions": 5, "sum": "How names become addresses, and why a change seems to take hours.", "links": ["howdns", "cf-learning", "mess-dns"] },
+      { "id": "http", "title": "HTTP and TLS", "short": "HTTP and TLS", "min": 15, "questions": 5, "sum": "Follow one web request through every hop, and read the status codes along the way.", "links": ["mdn-http", "hpbn", "ssl-config"] },
+      { "id": "routing", "title": "Routing, NAT and firewalls", "short": "Routing", "min": 13, "questions": 5, "sum": "How packets leave your network, how replies find their way back, and what blocks them.", "links": ["cf-learning", "beej"] }
     ] },
     { "id": "automation", "title": "Automation", "color": "lime", "lessons": [
-      { "id": "bash", "title": "Bash scripts that fail safely", "short": "Bash", "min": 15, "sum": "Write scripts that stop when something goes wrong and can be run twice.", "links": ["shellcheck", "bash-guide", "missing"] },
-      { "id": "git", "title": "Git for infrastructure", "short": "Git", "min": 12, "sum": "Track every change to your systems, and undo the bad ones.", "links": ["git-branching", "pro-git"] },
-      { "id": "python", "title": "Python for operations", "short": "Python", "min": 14, "sum": "Move to Python when a shell script outgrows itself: APIs, JSON, retries and timeouts.", "links": ["automate", "py-tutorial"] },
-      { "id": "schedules", "title": "Scheduled jobs", "short": "Schedules", "min": 10, "sum": "Run work on a timer, stop runs overlapping, and notice when a job goes quiet.", "links": ["crontab-guru", "arch-systemd"] },
-      { "id": "ansible", "title": "Configuration management", "short": "Ansible", "min": 13, "sum": "Describe how servers should look and let a tool make them match.", "links": ["ansible-docs", "molecule"] }
+      { "id": "bash", "title": "Bash scripts that fail safely", "short": "Bash", "min": 15, "questions": 5, "sum": "Write scripts that stop when something goes wrong and can be run twice.", "links": ["shellcheck", "bash-guide", "missing"] },
+      { "id": "git", "title": "Git for infrastructure", "short": "Git", "min": 12, "questions": 5, "sum": "Track every change to your systems, and undo the bad ones.", "links": ["git-branching", "pro-git"] },
+      { "id": "python", "title": "Python for operations", "short": "Python", "min": 14, "questions": 5, "sum": "Move to Python when a shell script outgrows itself: APIs, JSON, retries and timeouts.", "links": ["automate", "py-tutorial"] },
+      { "id": "schedules", "title": "Scheduled jobs", "short": "Schedules", "min": 10, "questions": 5, "sum": "Run work on a timer, stop runs overlapping, and notice when a job goes quiet.", "links": ["crontab-guru", "arch-systemd"] },
+      { "id": "ansible", "title": "Configuration management", "short": "Ansible", "min": 13, "questions": 5, "sum": "Describe how servers should look and let a tool make them match.", "links": ["ansible-docs", "molecule"] }
     ] },
     { "id": "services", "title": "Serving traffic", "color": "aqua", "lessons": [
-      { "id": "webservers", "title": "Web servers and reverse proxies", "short": "Web servers", "min": 13, "sum": "Put Nginx in front of an app, and know who returned that 502.", "links": ["nginx-guide", "ssl-config"] },
-      { "id": "balancing", "title": "Load balancing", "short": "Load balancing", "min": 13, "sum": "Spread requests across servers and survive losing one.", "links": ["sre-book", "aws-builders"] },
-      { "id": "databases", "title": "Running a database", "short": "Databases", "min": 16, "sum": "Transactions, indexes, replicas and connection pools, from the operator's side.", "links": ["use-index", "pg-tutorial", "ddia"] },
-      { "id": "caching", "title": "Caches and queues", "short": "Caches, queues", "min": 13, "sum": "Do less work, or do it later, and know what each one costs you.", "links": ["aws-builders", "ddia"] }
+      { "id": "webservers", "title": "Web servers and reverse proxies", "short": "Web servers", "min": 13, "questions": 5, "sum": "Put Nginx in front of an app, and know who returned that 502.", "links": ["nginx-guide", "ssl-config"] },
+      { "id": "balancing", "title": "Load balancing", "short": "Load balancing", "min": 13, "questions": 5, "sum": "Spread requests across servers and survive losing one.", "links": ["sre-book", "aws-builders"] },
+      { "id": "databases", "title": "Running a database", "short": "Databases", "min": 16, "questions": 5, "sum": "Transactions, indexes, replicas and connection pools, from the operator's side.", "links": ["use-index", "pg-tutorial", "ddia"] },
+      { "id": "caching", "title": "Caches and queues", "short": "Caches, queues", "min": 13, "questions": 5, "sum": "Do less work, or do it later, and know what each one costs you.", "links": ["aws-builders", "ddia"] }
     ] },
     { "id": "containers", "title": "Containers", "color": "violet", "lessons": [
-      { "id": "isolation", "title": "Virtual machines and containers", "short": "VMs, containers", "min": 11, "sum": "What each one isolates, what they share, and when to use which.", "links": ["docker-start", "namespaces"] },
-      { "id": "docker", "title": "Building container images", "short": "Docker", "min": 15, "sum": "Write a Dockerfile that builds fast, stays small and shuts down cleanly.", "links": ["docker-start", "docker-best", "killercoda"] },
-      { "id": "kubernetes", "title": "How Kubernetes thinks", "short": "Kubernetes", "min": 16, "sum": "One loop explains most of it: compare what you asked for with what exists, then fix the gap.", "links": ["k8s-basics", "killercoda", "k8s-hard"] },
-      { "id": "kube-ops", "title": "Running apps on Kubernetes", "short": "Kube in practice", "min": 16, "sum": "Probes, resource limits, rollouts, and what to type when a pod will not start.", "links": ["k8s-debug", "killercoda", "k8s-basics"] }
+      { "id": "isolation", "title": "Virtual machines and containers", "short": "VMs, containers", "min": 11, "questions": 5, "sum": "What each one isolates, what they share, and when to use which.", "links": ["docker-start", "namespaces"] },
+      { "id": "docker", "title": "Building container images", "short": "Docker", "min": 15, "questions": 5, "sum": "Write a Dockerfile that builds fast, stays small and shuts down cleanly.", "links": ["docker-start", "docker-best", "killercoda"] },
+      { "id": "kubernetes", "title": "How Kubernetes thinks", "short": "Kubernetes", "min": 16, "questions": 5, "sum": "One loop explains most of it: compare what you asked for with what exists, then fix the gap.", "links": ["k8s-basics", "killercoda", "k8s-hard"] },
+      { "id": "kube-ops", "title": "Running apps on Kubernetes", "short": "Kube in practice", "min": 16, "questions": 5, "sum": "Probes, resource limits, rollouts, and what to type when a pod will not start.", "links": ["k8s-debug", "killercoda", "k8s-basics"] }
     ] },
     { "id": "cloud", "title": "Cloud and delivery", "color": "green", "lessons": [
-      { "id": "cloud-basics", "title": "Cloud building blocks", "short": "Cloud basics", "min": 13, "sum": "Regions, zones, networks and identity, and what the provider will not do for you.", "links": ["well-arch", "aws-builders"] },
-      { "id": "terraform", "title": "Infrastructure as code", "short": "Terraform", "min": 15, "sum": "Create cloud resources from files you can review, and look after the state file.", "links": ["tf-tutorials", "well-arch"] },
-      { "id": "cicd", "title": "Continuous delivery", "short": "CI/CD", "min": 13, "sum": "Get a change from commit to production in small steps you can undo.", "links": ["gha-docs", "dora"] },
-      { "id": "capacity", "title": "Capacity and cost", "short": "Capacity", "min": 12, "sum": "Estimate load on paper, find the first bottleneck, and avoid paying for idle machines.", "links": ["use-method", "sre-book"] }
+      { "id": "cloud-basics", "title": "Cloud building blocks", "short": "Cloud basics", "min": 13, "questions": 5, "sum": "Regions, zones, networks and identity, and what the provider will not do for you.", "links": ["well-arch", "aws-builders"] },
+      { "id": "terraform", "title": "Infrastructure as code", "short": "Terraform", "min": 15, "questions": 5, "sum": "Create cloud resources from files you can review, and look after the state file.", "links": ["tf-tutorials", "well-arch"] },
+      { "id": "cicd", "title": "Continuous delivery", "short": "CI/CD", "min": 13, "questions": 5, "sum": "Get a change from commit to production in small steps you can undo.", "links": ["gha-docs", "dora"] },
+      { "id": "capacity", "title": "Capacity and cost", "short": "Capacity", "min": 12, "questions": 5, "sum": "Estimate load on paper, find the first bottleneck, and avoid paying for idle machines.", "links": ["use-method", "sre-book"] }
     ] },
     { "id": "reliability", "title": "Reliability", "color": "rose", "lessons": [
-      { "id": "monitoring", "title": "Metrics, logs and traces", "short": "Monitoring", "min": 14, "sum": "Collect signals that answer questions, and alert only when someone must act.", "links": ["prom-docs", "otel", "sre-book"] },
-      { "id": "slos", "title": "SLOs and error budgets", "short": "SLOs", "min": 12, "sum": "Decide how reliable is reliable enough, then use the number to make decisions.", "links": ["sre-workbook", "sre-book"] },
-      { "id": "troubleshooting", "title": "Troubleshooting under pressure", "short": "Troubleshooting", "min": 18, "sum": "A method for finding causes, and three outages to practise on.", "links": ["use-method", "sadservers", "linux-60s"] },
-      { "id": "backups", "title": "Backups and recovery", "short": "Backups", "min": 12, "sum": "How much data can you lose, how long can you be down, and have you tried restoring?", "links": ["restic", "well-arch"] },
-      { "id": "incidents", "title": "Incidents and postmortems", "short": "Incidents", "min": 11, "sum": "Run an outage calmly and make sure the same one does not happen twice.", "links": ["pagerduty", "sre-book"] }
+      { "id": "monitoring", "title": "Metrics, logs and traces", "short": "Monitoring", "min": 14, "questions": 5, "sum": "Collect signals that answer questions, and alert only when someone must act.", "links": ["prom-docs", "otel", "sre-book"] },
+      { "id": "slos", "title": "SLOs and error budgets", "short": "SLOs", "min": 12, "questions": 5, "sum": "Decide how reliable is reliable enough, then use the number to make decisions.", "links": ["sre-workbook", "sre-book"] },
+      { "id": "troubleshooting", "title": "Troubleshooting under pressure", "short": "Troubleshooting", "min": 18, "questions": 5, "sum": "A method for finding causes, and three outages to practise on.", "links": ["use-method", "sadservers", "linux-60s"] },
+      { "id": "backups", "title": "Backups and recovery", "short": "Backups", "min": 12, "questions": 5, "sum": "How much data can you lose, how long can you be down, and have you tried restoring?", "links": ["restic", "well-arch"] },
+      { "id": "incidents", "title": "Incidents and postmortems", "short": "Incidents", "min": 11, "questions": 5, "sum": "Run an outage calmly and make sure the same one does not happen twice.", "links": ["pagerduty", "sre-book"] }
     ] },
     { "id": "security", "title": "Security", "color": "slate", "lessons": [
-      { "id": "ssh", "title": "SSH keys and access", "short": "SSH", "min": 13, "sum": "Log in without passwords, reach private machines, and remove access when people leave.", "links": ["ssh-guidelines", "do-tutorials"] },
-      { "id": "hardening", "title": "Hardening a server", "short": "Hardening", "min": 13, "sum": "Shrink what an attacker can reach, in order of what pays off most.", "links": ["cis", "owasp", "ssh-guidelines"] },
-      { "id": "secrets", "title": "Secrets and certificates", "short": "Secrets", "min": 12, "sum": "Keep passwords out of Git, rotate them, and never be surprised by an expired certificate.", "links": ["letsencrypt", "owasp"] }
+      { "id": "ssh", "title": "SSH keys and access", "short": "SSH", "min": 13, "questions": 5, "sum": "Log in without passwords, reach private machines, and remove access when people leave.", "links": ["ssh-guidelines", "do-tutorials"] },
+      { "id": "hardening", "title": "Hardening a server", "short": "Hardening", "min": 13, "questions": 5, "sum": "Shrink what an attacker can reach, in order of what pays off most.", "links": ["cis", "owasp", "ssh-guidelines"] },
+      { "id": "secrets", "title": "Secrets and certificates", "short": "Secrets", "min": 12, "questions": 5, "sum": "Keep passwords out of Git, rotate them, and never be surprised by an expired certificate.", "links": ["letsencrypt", "owasp"] }
     ] }
   ],
   "guides": [

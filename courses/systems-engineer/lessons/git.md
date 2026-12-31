@@ -81,17 +81,27 @@ Teams argue about this more than it deserves. One rule covers the danger: never 
 ? A bad commit is already on the shared main branch. Best undo?
 - git reset --hard and force push
 + git revert
-- Delete the repository
-> Revert adds a commit, so everyone else's history still fits.
+- git commit --amend and push
+> Revert adds a commit, so everyone else's history still fits. The other two rewrite history that people already have.
 ? You pushed an API key by mistake. First step?
 + Revoke the key and issue a new one
 - Remove it in a new commit
 - Make the repository private
 > Assume it has been copied. Only revoking makes it worthless.
 ? About how many tests does git bisect need for 500 commits?
-- 500
+- 250
 - 50
 + 9
 > Each test halves the range, and 2 to the power 9 is 512.
+? You ran `git reset --hard HEAD~2` and want those two commits back. Which command lists where HEAD has been, so you can find the lost commit?
+= git reflog
+= git reflog show
+= git reflog show HEAD
+= git reflog HEAD
+= git log -g
+= git log --walk-reflogs
+> The commits still exist, but no branch points to them. Find the hash, then `git reset --hard HASH` brings them back.
+? A commit message says only "Change timeout to 30". What is missing, and why will it matter in a year?
+~ The reason is missing: what problem was seen, and why 30 fixes it. The diff already shows what changed. In a year nobody can work out the reason, so nobody will know whether the value is safe to change or undo.
+> The first line says what. The rest of the message says why.
 :::
-

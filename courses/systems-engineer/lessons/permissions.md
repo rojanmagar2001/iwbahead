@@ -64,9 +64,9 @@ Root (user ID 0) skips these checks. Log in as yourself and use `sudo` for singl
 
 :::quiz
 ? Which permission lets you delete a file?
-- Write on the file
+- Write on the file itself
 + Write and execute on its directory
-- Execute on the file
+- Write on the file and on its directory
 > Deleting removes a name from the directory, so the directory's permissions decide. A sticky bit adds an owner check.
 ? What is 640 in letters?
 - rwxr-----
@@ -74,9 +74,23 @@ Root (user ID 0) skips these checks. Log in as yourself and use `sudo` for singl
 - rw-rw----
 > 6 is read plus write, 4 is read, 0 is nothing.
 ? You own a file with mode 077. Can you read it?
-- Yes, through the group bits
+- Yes, through the group bits, which allow it
 + No. The owner bits apply to you and they are 0
-- Yes, owners always can
+- Yes, owners can always read their own files
 > The kernel stops at the first match. You can still chmod it, because you own it.
+? A web server runs as `www-data`. Which one permission does it need on every directory in the path to reach a file it can read?
+= execute
+= x
+= +x
+= execute permission
+= the execute permission
+= execute bit
+= the execute bit
+= execute (x)
+= x permission
+= exec
+> On a directory, execute means "pass through". `namei -l` prints every step of the path so you can see which one stops it.
+? A colleague fixes "Permission denied" in a web app with `chmod -R 777`. Why is that a problem, and what should they do?
+~ It lets every account rewrite the code, so a hole in the app lets an attacker change it, and it hides the wrong owner. Find out which user the process runs as and which file or directory stops it, fix the ownership, then set the smallest mode that works.
+> Ownership first, mode second. Typical modes for a site are 750 for directories and 640 for files.
 :::
-

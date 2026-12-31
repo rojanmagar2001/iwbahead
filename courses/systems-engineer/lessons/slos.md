@@ -73,13 +73,23 @@ A middle way for a small team is to write down one sentence, "checkout works, an
 > 0.1% of 10 million.
 ? The budget is spent on day 12. What now?
 + Pause risky releases and fix the main causes
-- Raise the target
-- Hide the chart
+- Lower the target until there is budget again
+- Release as planned, and count again next month
 > That was agreed in advance. If nobody follows it, the SLO is decoration.
 ? Why should the SLA be looser than the SLO?
-- Lawyers like round numbers
+- Customers should always get more than you aim for
 + You notice and react before you owe anyone money
-- They must be equal
+- The SLA covers only outages you planned
 > The gap is your early warning.
+? At a burn rate of 1, a 30-day error budget lasts exactly 30 days. At a steady burn rate of 10, after how many days is a full budget gone?
+= 3
+= 3 days
+= three
+= three days
+= after 3 days
+> 30 divided by 10. Burn rate tells you how fast you must react.
+? The app was down for an hour, but its own logs show no failed requests for that hour. Why, and where should you measure?
+~ An app that is down cannot log the requests it never received. Measure as close to the user as you can, for example at the load balancer, which sees every failed attempt.
+> Key points: a dead app is silent, and the SLI must see what users see.
 :::
 

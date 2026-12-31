@@ -97,19 +97,27 @@ Good reasons to move: you need arrays of records, you parse JSON in several plac
 
 :::quiz
 ? What does set -u protect you from?
-- Slow commands
+- Using a variable without quotes
 + Using a variable that was never set
-- Missing files
+- Using a file that does not exist
 > With -u, rm -rf "$BUILD_DIR/"* stops with "unbound variable".
 ? Why write to a temp file and then mv it?
 + Readers see the old file or the complete new one, never half
-- mv compresses it
-- It avoids needing permissions
+- mv checks the new file and keeps the old one if it is damaged
+- mv waits until every program has closed the old file
 > It must be on the same filesystem. Across filesystems, mv copies, and the guarantee is lost.
 ? A script should be safe to run twice. Which line is not?
 - mkdir -p /srv/app
-- cp app.conf /etc/app.conf
+- echo "server=x" > /etc/app.d/server.conf
 + echo "server=x" >> /etc/app.conf
-> Each run appends another copy.
+> Each run appends another copy. A single > writes the same file each time.
+? Which option, used with `set -o`, makes a pipeline fail when any command in it fails and not only the last?
+= pipefail
+= set -o pipefail
+= -o pipefail
+= set -euo pipefail
+> Without it, `failing-command | tee log` returns 0, because tee worked.
+? A script with `set -e` runs `curl -s https://example.com/app.conf > /etc/app.conf`. It finishes without an error, but the file holds a "500" error page. Why, and how do you fix the script?
+~ curl returns exit code 0 for an HTTP error page, so set -e sees no failure. Add -f so that curl fails on errors. Also write to a temporary file on the same filesystem and mv it into place only if that worked, so a failed download never damages the real file.
+> Other programs only see the exit code. Check that each important step can really fail.
 :::
-

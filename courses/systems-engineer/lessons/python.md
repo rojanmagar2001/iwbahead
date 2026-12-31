@@ -103,19 +103,26 @@ pip freeze > requirements.txt
 
 :::quiz
 ? Why add random jitter to retry delays?
-- To hide from rate limits
+- So each client stays below the rate limit of the server
 + So clients that failed together do not all return at the same moment
-- Random numbers are faster
+- So the total waiting time is shorter for most of the clients
 > Synchronised retries arrive as a wave and can take down a recovering server.
 ? Which failure should you retry?
-- 401 Unauthorized
-- 404 Not Found
-+ 503 Service Unavailable
+- 401, since the server may accept the same password next time
+- 404, since the page may be found on a second try
++ 503, since the server may recover soon
 > 503 is often temporary. The other two will fail the same way every time.
 ? Why pass a list to subprocess.run?
 + Arguments go straight to the program, with no shell to misread them
-- Lists are faster
-- It enables sudo
+- The shell gets each argument with the right quotes already added
+- Python can then run several commands one after the other
 > No shell means no quoting problems and no command injection.
+? Each of four layers tries its call to the next one 2 times. The last layer calls a database that is down. At most, how many requests does one click send to the database?
+= 16
+= 16 requests
+= sixteen
+> 2 x 2 x 2 x 2 is 16. Retries multiply across layers, so retry in one layer, with a limit.
+? A script calls `requests.get(url)` and cron starts it every minute. The API stops answering, but still accepts connections. What happens, and what would you change?
+~ requests has no timeout by default, so each run waits, possibly forever, and stuck processes pile up. Set a timeout. Retry only a few times, with growing random delays, and exit with a non-zero code so that something notices the failure.
+> A timeout turns a silent hang into an error you can handle. The exit code passes that error on.
 :::
-

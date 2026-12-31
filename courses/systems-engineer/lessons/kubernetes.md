@@ -16,7 +16,7 @@ Watch the log as you kill pods. Every line comes from the same loop: look, compa
 - **Controllers** run the loops: one for deployments, one for nodes, and so on.
 - On each node, the **kubelet** starts containers and reports back.
 
-If the control plane stops, running apps keep running. You cannot change or repair anything until it is back.
+If the control plane stops, running apps keep running. Until it is back, you cannot change anything, and lost pods are not replaced.
 
 ## The objects you meet first
 
@@ -85,19 +85,42 @@ Who would fix your cluster on a Sunday? If you have no answer, wait.
 
 :::quiz
 ? You kubectl delete a pod owned by a deployment. Result?
-- One pod fewer, permanently
-+ A replacement is created
-- The deployment is deleted
-> Change replicas if you want fewer.
+- One pod fewer, until you scale the deployment
++ A new pod is created to replace it
+- The same pod starts again under its old name
+> Change replicas if you want fewer. The new pod gets a new name.
 ? A service returns nothing, although the pods run fine. First suspicion?
 + The service's selector does not match the pods' labels, or the pods are not ready
-- etcd is full
-- The image is too big
-> No matching ready pods means no endpoints, and no warning.
+- The service was created before the pods, so it does not know their addresses
+- The service and the deployment have different names, so Kubernetes does not connect them
+> No matching ready pods means no endpoints, and no warning. Names and order do not matter.
 ? The control plane goes down for ten minutes. Your apps:
-- Stop at once
-+ Keep running, but are not repaired or changed
-- Move to another cluster
-> Kubelets keep running what they already have.
+- Stop, because the nodes get no more instructions
++ Keep running, but lost pods are not replaced
+- Keep running, and move if their node fails
+> Kubelets keep running what they already have, and can restart a container that crashes. New pods and changes have to wait.
+? Write the `kubectl` command that changes the deployment `web` to 5 copies, without editing a file.
+= kubectl scale deployment web --replicas=5
+= kubectl scale deployment/web --replicas=5
+= kubectl scale deploy web --replicas=5
+= kubectl scale deploy/web --replicas=5
+= kubectl scale deployment web --replicas 5
+= kubectl scale deployment/web --replicas 5
+= kubectl scale deploy web --replicas 5
+= kubectl scale deploy/web --replicas 5
+= kubectl scale --replicas=5 deployment web
+= kubectl scale --replicas=5 deployment/web
+= kubectl scale --replicas=5 deploy web
+= kubectl scale --replicas=5 deploy/web
+= kubectl scale --replicas 5 deployment web
+= kubectl scale --replicas 5 deployment/web
+= kubectl scale --replicas 5 deploy web
+= kubectl scale --replicas 5 deploy/web
+= kubectl scale deployments/web --replicas=5
+= kubectl scale deployments web --replicas=5
+> You change the wish. The controllers then create or remove pods until reality matches.
+? A node that runs two of your four pods loses power. Explain how you get back to four, and which parts of Kubernetes do the work.
+~ The node stops reporting, and after a few minutes its pods count as lost. A controller compares "four wanted" with "two running" and creates two new pods. The scheduler picks healthy nodes for them, and the kubelets there start the containers.
+> Key points: a loop compares the wish with reality, controllers create, the scheduler places, the kubelet starts.
 :::
 

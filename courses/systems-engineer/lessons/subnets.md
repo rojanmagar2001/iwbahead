@@ -69,17 +69,24 @@ You have `10.50.0.0/16`. You need three zones, each with a public subnet for abo
 ? How many usable hosts in a /26?
 - 64
 + 62
-- 26
+- 30
 > 32 minus 26 leaves 6 bits, so 64 addresses, minus network and broadcast.
 ? Is 10.0.5.20 inside 10.0.4.0/23?
 + Yes, the range is 10.0.4.0 to 10.0.5.255
-- No, the third number differs
-- Only if a router allows it
+- No, the range ends at 10.0.4.255
+- No, the third number has to match
 > A /23 is two /24s side by side, starting at an even number.
 ? A host can reach its own subnet but nothing else. What do you suspect?
-- The cable
+- The cable or the switch port
 + The default route or gateway
-- The subnet broadcast address
+- ARP on the local network
 > Local traffic needs no gateway. Everything else does.
+? What is the longest prefix (the smallest subnet) that holds 1,000 usable hosts? Answer in the form /24.
+= /22
+= 22
+= a /22
+> A /22 has 1,024 addresses, so 1,022 are usable. A /23 has only 512. Each step down in the prefix doubles the size.
+? A machine has the address 10.20.37.140/22 and one default gateway. What does it do with a packet for 10.20.38.9, and with one for 1.1.1.1?
+~ The /22 covers 10.20.36.0 to 10.20.39.255, so 10.20.38.9 is in its own subnet: it uses ARP to find the owner and sends the packet straight there. 1.1.1.1 is outside, so the packet goes to the default gateway.
+> "Is it in my subnet?" is the first decision for every packet. `ip route get` shows the result for one address.
 :::
-

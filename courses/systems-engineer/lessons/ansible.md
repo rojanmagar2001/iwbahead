@@ -83,18 +83,26 @@ Many teams bake the base image, then use configuration management for the last f
 
 :::quiz
 ? A second run of the same playbook reports changed=3. What does that suggest?
-- Normal behaviour
+- Three tasks failed the first time and worked on this run
 + Some tasks are not idempotent, or something else keeps changing the server
-- Ansible is broken
-> A converged host should report no changes.
+- Nothing, because changed counts every task that ran without an error
+> A converged host should report no changes. Tasks that find nothing to do count as ok.
 ? When does a handler run?
-- Before all tasks
-- Every time
+- Before all tasks, to prepare the server
+- Right after each task that notifies it
 + At the end, once, if a task notified it
 > Ten config changes lead to one reload.
 ? What does --check do?
 + Reports what would change without changing it
-- Checks your YAML spelling only
-- Checks if hosts are online
+- Checks the YAML and stops before it contacts any host
+- Makes the changes, then checks that each one worked
 > Pair it with --diff to see the lines. Tasks using raw commands are skipped in check mode.
+? One word: what do you call the growing gap between what your code says and how a server really looks, after people change things by hand?
+= drift
+= configuration drift
+= config drift
+> Run the playbook on a schedule, at least with --check, to find it. If the manual fix was right, put it in the code.
+? You changed a playbook that manages 40 servers. How do you roll it out safely, and how do you know it worked?
+~ Do a dry run with `--check --diff` and read the changes. Run it for real on one host with `--limit`, check that host, then run it on the rest. Run it once more at the end: every host should report changed=0 and no failures.
+> Each step limits the damage of a mistake. The last run proves that the servers match the code.
 :::

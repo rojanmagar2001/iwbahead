@@ -70,19 +70,33 @@ sudo bash -c 'for i in $(seq 1 60000); do : > /mnt/t/$i || break; done'
 
 :::quiz
 ? You deleted a huge log but df shows no change. Why?
-- df is cached for an hour
+- df reports the size from the last time the disk was mounted
 + A process still has the file open
-- The file moved to the trash
+- The space is freed only when new files overwrite it
 > The blocks are freed when the last name and the last open handle are both gone.
 ? Which failure does RAID 1 protect you from?
-+ One disk dying
++ One of the two disks dying
 - Someone running DROP TABLE
-- A fire in the building
-> Mirroring copies every write, good or bad, to disks in the same machine.
+- Ransomware encrypting files
+> Mirroring copies every write, good or bad, to the other disk.
 ? A database is slow but moves only 20 MB per second. What should you check?
-- The size of the disk
+- Throughput, since any disk should move more than that
 + IOPS and latency, since its reads are small and random
-- The network cable
+- Free space, since slow reads mean the disk is filling
 > Thousands of tiny reads can saturate a disk at a low MB per second figure.
+? Writes fail with "No space left on device", but `df -h` shows plenty of free space. Which command shows how many inodes are used on each filesystem?
+= df -i
+= df -ih
+= df -hi
+= df -i -h
+= df -h -i
+= df --inodes
+= sudo df -i
+= sudo df -ih
+= sudo df -hi
+= sudo df --inodes
+> Every file needs an inode, and ext4 fixes the number when it is created. Millions of tiny files can use them all.
+? An app says "saved". The power fails one second later and the data is gone. How is that possible, and what does a database do about it?
+~ A write normally lands in memory first, and the kernel writes it to disk some seconds later. A power cut in between loses it. A database calls fsync and waits for the disk before it says the data is saved.
+> That wait is the price of safety, and it is why databases want disks with low latency.
 :::
-
