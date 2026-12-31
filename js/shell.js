@@ -1,6 +1,6 @@
 // The header, the footer and the colour theme.
 import { $, icon } from './dom.js';
-import { dueCards, url } from './context.js';
+import { dueCards, state, url } from './context.js';
 import * as store from './store.js';
 
 const NAV = [
@@ -38,7 +38,7 @@ export function drawShell(view = '') {
   const links = NAV.map(([page, title]) => {
     const current = page === tab ? ' aria-current="page"' : '';
     const count = page === 'review' ? `<span id="due">${badge()}</span>` : '';
-    return `<a href="${page ? url(page) : url()}"${current}>${title}${count}</a>`;
+    return `<a href="${page ? url(page) : url()}"${current}>${page === 'guides' ? state.course.guidesPage.title : title}${count}</a>`;
   });
   $('#top').innerHTML = `<div class="wrap bar"><a class="logo" href="${url()}">iwbahead</a>
     <nav aria-label="Main">${links.join('')}</nav>

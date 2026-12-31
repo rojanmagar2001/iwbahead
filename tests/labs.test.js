@@ -368,3 +368,147 @@ test('terminal: the huge file must be deleted, not moved or copied', () => {
     assert.ok(huge.ok('', sh, ''), line);
   }
 });
+
+/* ---------- Labs of the systems software course ---------- */
+
+test('cache: rows, columns and strips', async () => {
+  const { missesOf, time, visits } = await import('../js/labs/cache-walk.js');
+  for (const order of ['row', 'column', 'strips', 'random']) {
+    assert.equal(new Set(visits(order, 4)).size, 256, order);
+  }
+  const misses = (order, lines, height = 4) => missesOf({ order, lines, height });
+  assert.deepEqual([2, 8, 32].map((n) => misses('row', n)), [32, 32, 32]);
+  assert.deepEqual([4, 8, 16, 32].map((n) => misses('column', n)), [256, 256, 32, 32]);
+  assert.deepEqual([2, 4, 8].map((h) => misses('strips', 4, h)), [32, 32, 256]);
+  assert.equal(time(32), 3424);
+  const c = specs['cache-walk'];
+  assert.equal(c['column-fits'].check({}, { order: 'column', lines: 16 }), '');
+  assert.match(c['column-fits'].check({}, { order: 'column', lines: 32 }), /smaller/);
+  assert.equal(c.strips.check({}, { order: 'strips', lines: 4, height: 4 }), '');
+  assert.notEqual(c.strips.check({}, { order: 'strips', lines: 4, height: 8 }), '');
+  assert.equal(c['by-row'].check({ n: 32 }), '');
+  assert.equal(c.total.check({ n: 3424 }), '');
+});
+
+test('interleave: every order of both programs', async () => {
+  const { Machine } = await import('../js/labs/interleave.js');
+  // Tries every order. Returns the results that are possible, and how many orders there are.
+  const explore = (program, strong, result) => {
+    const seen = new Set();
+    let orders = 0;
+    const go = (moves) => {
+      const m = new Machine(program, strong);
+      moves.forEach(([what, i]) => m[what](i));
+      if (m.finished) { orders++; seen.add(result(m)); return; }
+      for (const i of [0, 1]) {
+        if (!m.done(i)) go([...moves, ['step', i]]);
+        if (m.cores[i].buffer.length) go([...moves, ['flush', i]]);
+      }
+    };
+    go([]);
+    return { seen: [...seen].sort(), orders };
+  };
+  const reads = (m) => m.cores.map((c) => c.regs.r).join('');
+  assert.deepEqual(explore('puzzle', true, reads).seen, ['01', '10', '11']);
+  assert.deepEqual(explore('puzzle', false, reads).seen, ['00', '01', '10', '11']);
+  const count = explore('count', true, (m) => m.memory.count);
+  assert.deepEqual(count, { seen: [1, 2], orders: 20 });
+  assert.equal(specs.interleave.orders.check({ n: count.orders }), '');
+
+  const m = new Machine('puzzle');
+  m.step(0); m.step(0); m.step(1); m.step(1);
+  assert.equal(specs.interleave['both-zero'].check({}, m), '');
+  const lost = new Machine('count', true);
+  [0, 1, 0, 1, 0, 1].forEach((i) => lost.step(i));
+  assert.equal(specs.interleave['lose-one'].check({}, lost), '');
+});
+
+test('crash: which orders are safe', async () => {
+  const { outcomes } = await import('../js/labs/crash.js');
+  const c = specs.crash;
+  const best = ['log', 'syncLog', 'answer', 'page', 'syncPage', 'drop'];
+  for (const id of ['power', 'fast']) assert.equal(c[id].check({}, { steps: best }), '', id);
+  const slow = ['log', 'syncLog', 'page', 'syncPage', 'drop', 'answer'];
+  assert.equal(c.power.check({}, { steps: slow }), '');
+  assert.match(c.fast.check({}, { steps: slow }), /sooner/);
+  for (const steps of [['log', 'answer', 'page'], ['page', 'answer']]) assert.equal(c.kill.check({}, { steps }), '');
+  assert.notEqual(c.kill.check({}, { steps: ['answer', 'page'] }), '');
+  // Without a log, the first crash point can already leave half a page.
+  assert.deepEqual(outcomes(['page', 'syncPage', 'answer']).map((o) => o.power), ['torn', 'ok', 'ok']);
+  // Deleting the record before the page is safe undoes the protection.
+  assert.equal(outcomes(['log', 'syncLog', 'answer', 'page', 'drop', 'syncPage'])[4].power, 'torn');
+  assert.equal(outcomes(['log', 'answer', 'syncLog', 'page', 'syncPage', 'drop'])[1].power, 'lost');
+});
+
+test('lsm: reads, tombstones and compaction', async () => {
+  const { Tree } = await import('../js/labs/lsm.js');
+  const c = specs.lsm;
+  let t = new Tree();
+  for (const k of ['a', 'b', 'c']) { t.put(k); t.flush(); }
+  assert.deepEqual(t.get('a', false).read, [3, 2, 1]);
+  assert.equal(c['three-reads'].check({}, t), '');
+  assert.deepEqual(t.get('a', true).read, [1]);
+  t.remove('a');
+  assert.equal(t.get('a').value, null);
+  assert.equal(c.hidden.check({}, t), '');
+  t.compact();
+  assert.notEqual(c.gone.check({}, t), ''); // the tombstone is still in the memtable
+  t.flush();
+  assert.equal(t.get('a').value, null);
+  t.compact();
+  assert.equal(c.gone.check({}, t), '');
+  assert.equal(t.get('a').value, undefined);
+  t = new Tree();
+  for (const k of 'abcdefgh') t.put(k);
+  t.compact();
+  assert.equal(c.amplify.check({ n: t.written }), '');
+  for (const k of 'abcd') t.put(k); // newer versions win
+  t.compact();
+  assert.equal(t.get('a').value, 'v9');
+  assert.equal(t.get('h').value, 'v8');
+});
+
+test('raft: every challenge can be reached, and the rules hold in random runs', async () => {
+  const { Raft } = await import('../js/labs/raft.js');
+  const c = specs.raft;
+  let r = new Raft();
+  r.timeout(0);
+  assert.deepEqual(r.leaders().map((s) => s.i), [0]);
+  r.move(0); r.timeout(1);
+  assert.equal(c['two-leaders'].check({}, r), '');
+  r.write(0);
+  assert.equal(c.uncommitted.check({}, r), '');
+  r.move(0); r.beat(0);
+  assert.deepEqual(r.leaders().map((s) => s.i), [1]);
+
+  r = new Raft();
+  r.timeout(0); r.move(4); r.write(0); r.move(4); r.timeout(4);
+  assert.equal(c.refused.check({}, r), '');
+
+  r = new Raft(); // Figure 8 of the paper
+  r.timeout(0); r.move(0); r.move(1); r.write(0); // on servers 1 and 2
+  r.timeout(4); r.move(4); r.move(0); r.move(1); r.move(4); r.move(4); // server 5 leads, then is alone
+  assert.equal(r.servers[4].role, 'leader');
+  r.write(4);
+  r.beat(0); // the old leader learns of the higher term first
+  while (r.servers[0].role !== 'leader') r.timeout(0);
+  assert.ok(r.spread.size && r.servers[0].commit === 0);
+  r.move(4); r.beat(4);
+  while (r.servers[4].role !== 'leader') r.timeout(4);
+  assert.equal(c.overwritten.check({}, r), '');
+
+  let x = 7;
+  const random = (n) => { x = (x * 48271) % 2147483647; return x % n; };
+  for (let run = 0; run < 300; run++) {
+    r = new Raft();
+    const leaderOf = {};
+    const committed = [];
+    for (let step = 0; step < 60; step++) {
+      r[['timeout', 'write', 'write', 'beat', 'move'][random(5)]](random(5));
+      for (const s of r.servers) {
+        if (s.role === 'leader') assert.equal(leaderOf[s.term] ??= s.i, s.i, 'one leader for each term');
+        s.log.slice(0, s.commit).forEach((e, k) => assert.equal(committed[k] ??= e.id, e.id, 'committed entries stay'));
+      }
+    }
+  }
+});

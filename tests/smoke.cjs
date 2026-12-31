@@ -1,6 +1,7 @@
 // Opens the site in a real browser. Needs Playwright, which is not part of this repository:
 //   npm install --no-save playwright && npx playwright install chromium
 const assert = require('node:assert/strict');
+const { readFileSync } = require('node:fs');
 const { readFile } = require('node:fs/promises');
 const http = require('node:http');
 const path = require('node:path');
@@ -8,6 +9,7 @@ const { chromium } = require('playwright');
 
 const ROOT = path.join(__dirname, '..');
 const COURSE = 'systems-engineer';
+const HOME = `#/${COURSE}`;
 const LESSON = `${COURSE}/dns`;
 const TYPES = {
   '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json',
@@ -88,29 +90,51 @@ const card = (n, box = 0, due = 1) => ({ [`${LESSON}#${n}`]: { box, due } });
 const reviewLink = `#/${COURSE}/review`;
 const lessonLink = `#/${COURSE}/lesson/dns`;
 
-test('every page and every lesson renders', async (start) => {
-  const { page, go, follow, heading, errors } = await start();
-  await go('');
-  const course = JSON.parse(await readFile(path.join(ROOT, 'courses', COURSE, 'course.json'), 'utf8'));
-  const labs = (await import('../js/labs/index.js')).LABS;
-  const lessons = course.tracks.flatMap((t) => t.lessons);
-  assert.equal(await page.locator('.port').count(), lessons.length);
-  const pages = [
-    ['', 'I will be ahead.'], ['guides', 'Guides'], ['labs', 'Labs'], ['review', 'Review'], ['notes', 'Notes'],
-    ['resources', 'Resources'], ['glossary', 'Glossary'], ['nowhere', 'Page not found'],
-    ...course.tracks.map((t) => [`check/${t.id}`, `Check: ${t.title}`]),
-    ...labs.map((l) => [`labs/${l.id}`, 'Labs']),
-    ...course.guides.map((g) => [`guide/${g.id}`, g.title]),
-    ...lessons.map((l) => [`lesson/${l.id}`, l.title]),
-  ];
-  for (const [address, title] of pages) {
-    await follow(`#/${COURSE}${address && `/${address}`}`);
-    await page.waitForFunction((t) => document.querySelector('main h1').textContent === t, title);
-    if (address.startsWith('labs/')) await page.locator('.lab-body > *').first().waitFor();
-    if (address.startsWith('lesson/')) assert.ok(await page.locator('.quiz fieldset, .typed, .recall').count());
-    assert.equal(await heading(), title);
-    assert.deepEqual(errors, [], address);
-  }
+const COURSES = JSON.parse(readFileSync(path.join(ROOT, 'courses/index.json'), 'utf8')).map((c) => c.id);
+const courseFile = async (id) => JSON.parse(await readFile(path.join(ROOT, 'courses', id, 'course.json'), 'utf8'));
+
+for (const id of COURSES) {
+  test(`every page and every lesson renders: ${id}`, async (start) => {
+    const { page, go, follow, heading, errors } = await start();
+    await go(`#/${id}`);
+    const course = await courseFile(id);
+    const lessons = course.tracks.flatMap((t) => t.lessons);
+    assert.equal(await page.locator('.port').count(), lessons.length);
+    const guides = course.guidesPage.title;
+    const pages = [
+      ['', 'I will be ahead.'], ['guides', guides], ['labs', 'Labs'], ['review', 'Review'], ['notes', 'Notes'],
+      ['resources', 'Resources'], ['glossary', 'Glossary'], ['nowhere', 'Page not found'],
+      ...course.tracks.map((t) => [`check/${t.id}`, `Check: ${t.title}`]),
+      ...course.labs.map((l) => [`labs/${l}`, 'Labs']),
+      ...course.guides.map((g) => [`guide/${g.id}`, g.title]),
+      ...lessons.map((l) => [`lesson/${l.id}`, l.title]),
+    ];
+    for (const [address, title] of pages) {
+      await follow(`#/${id}${address && `/${address}`}`);
+      await page.waitForFunction((t) => document.querySelector('main h1').textContent === t, title);
+      if (address.startsWith('labs/')) await page.locator('.lab-body > *').first().waitFor();
+      if (address.startsWith('lesson/')) assert.ok(await page.locator('.quiz fieldset, .typed, .recall').count());
+      assert.equal(await heading(), title);
+      assert.deepEqual(errors, [], address);
+    }
+  });
+}
+
+test('the first course opens by default, and the others are one click away', async (start) => {
+  const { page, go } = await start();
+  await go('#/');
+  const [first, second] = await Promise.all(COURSES.map(courseFile));
+  assert.equal(await page.locator('.port').count(), first.tracks.flatMap((t) => t.lessons).length);
+  await page.locator('#taste').getByRole('button', { name: first.taste.options.find((o) => o.right).text }).click();
+  await page.locator('#taste-a a').waitFor();
+  await page.getByRole('navigation', { name: 'Courses' }).getByRole('link', { name: second.title }).click();
+  await page.waitForFunction((n) => document.querySelectorAll('.port').length === n, second.tracks.flatMap((t) => t.lessons).length);
+});
+
+test('a lab of another course is not shown', async (start) => {
+  const { go, heading } = await start();
+  await go(`#/${COURSE}/labs/raft`);
+  assert.equal(await heading(), 'Page not found');
 });
 
 test('addresses that lead nowhere say so', async (start) => {
@@ -219,7 +243,7 @@ test('a damaged browser recovers, and a bad file is refused', async (start) => {
   const { page, go, read, errors, load, heading } = await start({
     saved: { cards: { [`${LESSON}#0`]: null, ...card(1) }, progress: null, steps: [], mission: 'x' },
   });
-  for (const hash of ['#/', reviewLink, lessonLink, `#/${COURSE}/labs/terminal`]) {
+  for (const hash of [HOME, reviewLink, lessonLink, `#/${COURSE}/labs/terminal`]) {
     await go(hash);
     assert.notEqual(await heading(), 'This page did not load');
   }
@@ -242,7 +266,7 @@ test('ticked steps from the old site survive', async (start) => {
 
 test('save and erase include missions', async (start) => {
   const { page, go, read } = await start({ saved: { mission: 2, cards: card(0) } });
-  await go('#/');
+  await go(HOME);
   const [download] = await Promise.all([page.waitForEvent('download'), page.locator('#export').click()]);
   assert.equal(JSON.parse(await readFile(await download.path(), 'utf8')).mission, 2);
   assert.ok(await read('backup') > 0);
@@ -254,7 +278,7 @@ test('save and erase include missions', async (start) => {
 
 test('search opens with a key and finds a lesson', async (start) => {
   const { page, go, heading } = await start();
-  await go('#/');
+  await go(HOME);
   await page.keyboard.press('/');
   await page.locator('#sn').getByText('Search every').waitFor();
   await page.locator('#sq').fill('inode');
@@ -275,14 +299,14 @@ const HOSTILE = '<img src=x onerror="document.title=\'owned\'">';
 
 test('home shows states in words and recommends one thing', async (start) => {
   const empty = await start();
-  await empty.go('#/');
+  await empty.go(HOME);
   assert.equal(await empty.page.locator('#go').innerText(), 'Start: The job');
   assert.equal(await empty.page.locator('.port small').count(), 0);
 
   const progress = { [`${COURSE}/processes`]: 'fuzzy', [`${COURSE}/storage`]: 'defend' };
   const cards = { ...cardsOf('the-job', 2), ...cardsOf('boot', 4) };
   const { page, go } = await start({ saved: { progress, cards, skips: { [`${COURSE}/shell`]: true } } });
-  await go('#/');
+  await go(HOME);
   const port = (id) => page.locator(`[data-l="${id}"] small`).innerText();
   assert.deepEqual(await Promise.all(['the-job', 'boot', 'processes', 'storage', 'shell'].map(port)),
     ['Solid', 'Strong', 'Learning, fuzzy', 'Learning', 'Skipped']);
@@ -299,7 +323,7 @@ test('home leads back to the section that was open', async (start) => {
   await page.locator('#debugging').scrollIntoViewIfNeeded();
   await page.locator('#debugging').evaluate((el) => el.scrollIntoView());
   await page.waitForFunction((k) => localStorage.getItem(k)?.includes('/debugging'), 'iwb:last');
-  await follow('#/');
+  await follow(HOME);
   await page.locator('#go').click();
   await page.waitForFunction(() => document.activeElement.id === 'debugging');
   assert.ok(await page.evaluate(() => scrollY) > 300);
@@ -470,38 +494,38 @@ test('guesses and notes are saved, listed and searchable, and never run as HTML'
   await page.getByRole('button', { name: 'Compare with the answer' }).click();
   await page.locator('.compare').getByText('<img').waitFor();
   assert.equal(await page.locator('main img').count(), 0);
-  await go('#/');
+  await go(HOME);
   assert.equal(await page.locator('main img').count(), 0);
   assert.notEqual(await page.title(), 'owned');
 });
 
 test('the backup reminder saves a file or stays away, and only on the home page', async (start) => {
   const none = await start();
-  await none.go('#/');
+  await none.go(HOME);
   assert.equal(await none.page.locator('#backup').count(), 0);
 
   const cards = cardsOf('dns', 2);
   const { page, go, read } = await start({ saved: { cards } });
   await go(reviewLink);
   assert.equal(await page.locator('#backup').count(), 0);
-  await go('#/');
+  await go(HOME);
   const box = page.locator('#backup');
   assert.match(await box.innerText(), /You have not saved it to a file yet/);
   await box.getByRole('button', { name: 'Not now' }).press('Enter');
   assert.match(await box.innerText(), /two weeks/);
   assert.ok(await box.locator('p').evaluate((el) => el === document.activeElement));
-  await go('#/');
+  await go(HOME);
   assert.equal(await box.count(), 0);
 
   const old = Date.now() - 31 * 864e5;
   const second = await start({ saved: { v: 1, cards, backup: old, reminded: old } });
-  await second.go('#/');
+  await second.go(HOME);
   const [download] = await Promise.all([second.page.waitForEvent('download'),
     second.page.locator('#backup').getByRole('button', { name: 'Save progress to a file' }).click()]);
   assert.deepEqual(JSON.parse(await readFile(await download.path(), 'utf8')).cards, cards);
   await second.page.locator('#backup').getByText('Progress saved').waitFor();
   assert.ok(await second.read('backup') > old);
-  await second.go('#/');
+  await second.go(HOME);
   assert.equal(await second.page.locator('#backup').count(), 0);
   assert.equal((await read('reminded')) > 0, true);
 });
@@ -553,7 +577,7 @@ test('two tabs keep each other\'s notes, guesses and steps', async (start) => {
   assert.equal(await badge(), 1);
   await b.getByRole('button', { name: 'I can explain it' }).click();
   await a.locator('[data-v="explain"][aria-pressed="true"]').waitFor();
-  await follow('#/'); // nothing on the old page may answer now
+  await follow(HOME); // nothing on the old page may answer now
   await a.locator('.home').waitFor();
   await note(b).fill('after leaving');
   await saved('notes', 'after leaving');
@@ -575,11 +599,11 @@ test('home: rate it again, and the labs when everything is skipped', async (star
   const ids = course.tracks.flatMap((t) => t.lessons).map((l) => `${COURSE}/${l.id}`);
   const skips = Object.fromEntries(ids.map((id) => [id, true]));
   const all = await start({ saved: { v: 1, skips } });
-  await all.go('#/');
+  await all.go(HOME);
   assert.equal(await all.page.locator('#go').innerText(), 'Go to the labs');
   delete skips[LESSON];
   const { page, go } = await start({ saved: { v: 1, skips, cards: cardsOf('dns', 2), progress: { [LESSON]: 'fuzzy' } } });
-  await go('#/');
+  await go(HOME);
   assert.match(await page.locator('#go').innerText(), /^Rate it again/);
   await page.locator('#go').click();
   await page.waitForFunction(() => document.activeElement.id === 'rate-h');
@@ -588,9 +612,15 @@ test('home: rate it again, and the labs when everything is skipped', async (star
 test('no page is wider than a phone', async (start) => {
   const cards = { ...cardsOf('dns', 2), ...cardsOf('boot', 1), ...card(0) };
   const { page, go } = await start({ saved: { cards, notes: { [LESSON]: 'x'.repeat(300) } } });
-  const labs = (await import('../js/labs/index.js')).LABS.map((l) => `labs/${l.id}`);
-  for (const hash of ['#/', lessonLink, reviewLink, ...['notes', 'check/linux', 'glossary', 'resources', 'lesson/docker', ...labs]
-    .map((p) => `#/${COURSE}/${p}`)]) {
+  const all = [];
+  for (const id of COURSES) {
+    const course = await courseFile(id);
+    all.push(`#/${id}`, `#/${id}/guide/${course.guides[1].id}`, ...course.labs.map((l) => `#/${id}/labs/${l}`));
+    // Lessons with tables and code are the widest. The old course has been checked by one of them.
+    if (id !== COURSE) all.push(...course.tracks.flatMap((t) => t.lessons).map((l) => `#/${id}/lesson/${l.id}`));
+  }
+  for (const hash of [HOME, lessonLink, reviewLink, ...['notes', 'check/linux', 'glossary', 'resources', 'lesson/docker']
+    .map((p) => `#/${COURSE}/${p}`), ...all]) {
     await page.setViewportSize({ width: 390, height: 844 });
     await go(hash);
     if (hash.includes('/labs/')) await page.locator('.ch').waitFor();
@@ -604,7 +634,7 @@ test('no page is wider than a phone', async (start) => {
 
 test('a new page moves the focus to its heading', async (start) => {
   const { page, go } = await start();
-  await go('#/');
+  await go(HOME);
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Guides' }).press('Enter');
   await page.waitForFunction(() => document.activeElement.textContent === 'Guides' && document.activeElement.matches('h1'));
 });

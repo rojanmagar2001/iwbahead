@@ -80,7 +80,7 @@ async function route() {
     if (!here()) return;
     state.course = course;
     drawShell(address.view);
-    document.title = 'iwbahead: learn systems engineering';
+    document.title = `iwbahead: ${course.title.toLowerCase()}`;
     await draw(address);
   } catch (e) {
     console.error(e);

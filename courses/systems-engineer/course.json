@@ -2,6 +2,13 @@
   "id": "systems-engineer",
   "title": "Systems engineering",
   "intro": "Learn systems engineering from the power button up.",
+  "guidesPage": { "title": "Guides", "sum": "Step-by-step help for a job in front of you. Lessons explain why. Guides tell you what to type." },
+  "labs": ["terminal", "incident", "subnet", "chmod", "journey", "balancer", "kube", "slo", "cron", "raid"],
+  "taste": { "q": "A disk is 33% full, but the server says \"No space left on device\". What ran out?", "options": [
+    { "text": "Memory", "why": "Not memory. If that ran out, programs would be killed and the disk would not complain." },
+    { "text": "Inodes", "right": true, "why": "Yes. Every file needs an inode, and the number is usually fixed when the filesystem is made. Millions of tiny files use them up. The full story is in [Disks and filesystems](lesson:storage)." },
+    { "text": "Permission", "why": "Not permission. That gives a different error: \"Permission denied\"." }
+  ] },
   "tracks": [
     { "id": "machine", "title": "The machine", "color": "orange", "lessons": [
       { "id": "the-job", "title": "What a systems engineer does", "short": "The job", "min": 8, "questions": 4, "sum": "The work, the skills it needs, and how to use this course.", "links": ["roadmap", "sre-book"] },

@@ -156,3 +156,6 @@ ul.chips { list-style: none; padding: 0; } ul.chips .chip { display: inline-flex
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation: none !important; transition: none !important; } }
 @media print { .top, .rail, .toc, .foot, .pager, .rate, .copy { display: none; } .cols { display: block; } }
 .search input::-webkit-search-cancel-button { display: none; }
+
+/* Long code in a question must not push the page wider than a phone. */
+legend code, .opt code { overflow-wrap: anywhere; }

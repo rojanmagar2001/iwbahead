@@ -20,6 +20,8 @@ jobs:
           node-version: 22
       - name: Unit tests and content check
         run: npm test
+      - name: Compile the code in the lessons
+        run: rustup update stable --no-self-update && npm run code
       - name: Install the browser
         run: |
           npm install --no-save --no-package-lock playwright@1.63.0

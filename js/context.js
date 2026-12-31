@@ -58,10 +58,11 @@ export function url(...parts) {
   const other = course && course.id !== courses[0].id;
   return parts.length || other ? `#/${[course.id, ...parts].join('/')}` : '#/';
 }
-// Links inside lessons: lesson:dns, guide:home-lab, lab:subnet, page:review.
+// Links inside lessons: lesson:dns, guide:home-lab, lab:subnet, page:review, course:other-course.
 setLinker((href) => {
   const [kind, id] = href.split(':');
   if (kind === 'page') return url(id);
+  if (kind === 'course') return `#/${id}`;
   return kind === 'lab' ? url('labs', id) : url(kind, id);
 });
 

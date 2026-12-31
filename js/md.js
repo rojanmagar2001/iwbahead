@@ -18,17 +18,20 @@ export function inline(src) {
   return s.replace(/\u0000(\d+)\u0000/g, (_, i) => `<code>${codes[i]}</code>`);
 }
 
-function code(lang, lines) {
+// The first word after ``` is the language. Later words are for tests/code.mjs.
+function code(info, lines) {
+  const [lang] = info.split(' ');
   const shell = ['sh', 'bash', 'console'].includes(lang);
+  // In C and Rust a # starts a directive or an attribute.
+  const comment = ['rust', 'c'].includes(lang) ? /^\s*\/\// : /^\s*(#|\/\/)(?!!)/;
   const body = lines.map((l) => {
     if (lang === 'console') return l.startsWith('$ ') || l.startsWith('# ')
       ? (l[0] === '$' ? `<b class="cmd"><i>$ </i>${esc(l.slice(2))}</b>` : `<span class="com">${esc(l)}</span>`)
       : `<span class="outp">${esc(l)}</span>`;
-    const m = /^(\s*)(#|\/\/)(?!!)/.exec(l);
-    return m ? `<span class="com">${esc(l)}</span>` : esc(l);
+    return comment.test(l) ? `<span class="com">${esc(l)}</span>` : esc(l);
   }).join('\n');
   const copy = lang === 'console' ? lines.filter((l) => l.startsWith('$ ')).map((l) => l.slice(2)).join('\n') : lines.join('\n');
-  const label = { console: 'Terminal', sh: 'Shell', bash: 'Bash', py: 'Python', yaml: 'YAML', hcl: 'Terraform', text: '', '': '' }[lang] ?? lang;
+  const label = { console: 'Terminal', sh: 'Shell', bash: 'Bash', py: 'Python', yaml: 'YAML', hcl: 'Terraform', rust: 'Rust', c: 'C', text: '', '': '' }[lang] ?? lang;
   const btn = lang === 'text' ? '' : `<button class="copy" type="button" data-copy="${esc(copy)}">${icon('copy')}<span>Copy${shell && lang === 'console' ? ' commands' : ''}</span></button>`;
   return `<figure class="code">${label || btn ? `<figcaption>${label}${btn}</figcaption>` : ''}<pre tabindex="0"><code>${body}</code></pre></figure>`;
 }

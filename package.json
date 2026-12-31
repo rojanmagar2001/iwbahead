@@ -5,6 +5,7 @@
   "scripts": {
     "test": "node --test tests/*.test.js && node tests/content.mjs --strict",
     "counts": "node tests/counts.mjs",
+    "code": "node tests/code.mjs",
     "smoke": "node tests/smoke.cjs && node --test tests/labs-browser.test.js tests/offline-browser.test.js"
   }
 }

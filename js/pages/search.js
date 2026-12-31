@@ -1,6 +1,6 @@
 import { $, $$, esc, icon } from '../dom.js';
 import { loadGlossary, loadSource, plural, savedId, state, url } from '../context.js';
-import { LABS } from '../labs/index.js';
+import { courseLabs } from '../labs/index.js';
 import * as store from '../store.js';
 
 const MOST = 12; // results shown
@@ -8,7 +8,7 @@ const dialog = $('#search');
 
 const FORM = `<form method="dialog">
     <label class="sr" for="sq">Search lessons, guides, labs, terms and your notes</label>${icon('search')}
-    <input id="sq" type="search" placeholder="Try: 502, inode, rollback" autocomplete="off">
+    <input id="sq" type="search" placeholder="Try a term or an error message" autocomplete="off">
     <button class="tool" aria-label="Close search">${icon('cross')}</button>
   </form><ul id="sr"></ul><p id="sn" aria-live="polite">Loading lessons…</p>`;
 
@@ -27,7 +27,7 @@ async function buildIndex() {
     ...lessons.map((l) => doc('lesson', 'Lesson', l)),
     ...guides.map((g) => doc('guide', 'Guide', g)),
   ]);
-  const labs = LABS.map((l) => ({
+  const labs = courseLabs(state.course).map((l) => ({
     t: l.title, s: l.about, sum: l.about, u: url('labs', l.id), k: 'Lab',
   }));
   const terms = (await loadGlossary()).map((g) => ({

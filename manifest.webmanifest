@@ -1,7 +1,7 @@
 {
-  "name": "iwbahead: learn systems engineering",
+  "name": "iwbahead: learn systems",
   "short_name": "iwbahead",
-  "description": "A free systems engineering course with lessons, guides and labs that run in your browser.",
+  "description": "Free courses in systems software and systems engineering, with lessons, projects and labs that run in your browser.",
   "lang": "en",
   "start_url": "./",
   "scope": "./",
