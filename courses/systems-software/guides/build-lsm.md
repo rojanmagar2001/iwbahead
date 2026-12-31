@@ -114,13 +114,13 @@ If the memtable exceeds 4 MB, write it out sorted: blocks of 4 KB with a checksu
 
 Decide on the order of these steps on paper, with the question "and if it crashes here?" after each one.
 
-**Done when** the test from stage 2 passes with a memtable of 1 KB, so that there are many flushes, and `get` on a missing key reads zero blocks 99% of the time.
+**Done when** the test from stage 2 passes with a memtable of 1 KB, so that there are many flushes, and for a missing key, each file's filter saves the read about 99% of the time.
 
 ## Stage 4: compaction
 
 Merge all files into one as soon as there are four. Drop old versions, and drop tombstones if the oldest file takes part. Then move the work to a background thread. Readers that are using an old file must be able to finish: `Arc` on the list of files, and delete the file when the last one is done.
 
-**Done when** the space stays below twice the live data under constant overwriting, and the crash test passes with compactions.
+**Done when** after each merge the files are hardly larger than the live data, even under constant overwriting (*during* a merge they need a bit more than twice that), and the crash test passes with compactions.
 
 ## Stage 5: scans and snapshots
 

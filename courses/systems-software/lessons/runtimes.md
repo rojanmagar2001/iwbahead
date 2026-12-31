@@ -68,7 +68,7 @@ fn main() {
 }
 ```
 
-Tools such as SWC and oxc are 20 to 100 times faster than their predecessors in JavaScript. It isn't only the language. They put the tree into an [arena](lesson:allocators), hold text as slices of the source, and process files on all cores.
+Tools such as SWC and oxc are 20 to 100 times faster than their predecessors in JavaScript. It isn't only the language. oxc, for example, puts the tree into an [arena](lesson:allocators) and holds text as slices of the source. Both can process files on all cores.
 
 ## The middle: executing
 
@@ -95,7 +95,7 @@ A tracing collector starts at the *roots* (stacks, globals), follows all referen
 - **Most objects die young.** So new ones go into a small *nursery*. When it's full, copy the few survivors elsewhere. The dead cost nothing. The allocation itself is a [bump](lesson:allocators) and nearly free.
 - **Pauses hurt.** So the marking of old objects happens in small steps or beside the running program. If the program changes a reference meanwhile, the collector must hear about it. This is the job of a *write barrier*, a few extra instructions at each store of a pointer.
 
-Reference counting (Swift, CPython) frees at once and has no pauses, but costs on every copy and [can't free cycles](lesson:smart-pointers) alone.
+Reference counting (Swift, CPython) frees at once and needs no pause to search for garbage. But dropping a large structure can take long, it costs on every copy, and it [can't free cycles](lesson:smart-pointers) alone.
 
 ## WebAssembly
 

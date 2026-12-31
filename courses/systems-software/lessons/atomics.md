@@ -30,7 +30,7 @@ fn main() {
 
 Every operation on `bad` is atomic, and it still loses updates. Atomicity belongs to one operation, never to a sequence of them.
 
-`fetch_add`, `fetch_or` and `swap` do one thing each and always succeed. On x86, each is a single instruction with a `lock` prefix.
+`fetch_add`, `fetch_or` and `swap` do one thing each and always succeed. On x86, `fetch_add` is a single instruction with a `lock` prefix, and `swap` is a single `xchg`. `fetch_or` becomes a small loop if you use the old value.
 
 ## Compare and exchange
 
@@ -92,7 +92,7 @@ It means that some thread always makes progress, even if others are paused at th
 
 **For production: almost never.** Published algorithms by experts have turned out to be wrong years later. Tests rarely catch it, because the failing order of events may need a different CPU.
 
-Use `crossbeam` and friends. If you must write one, check it with `loom`, which tries all possible orders, and read [the next lesson](lesson:ordering) twice.
+Use `crossbeam` and friends. If you must write one, check it with `loom`, which tries nearly all possible orders, and read [the next lesson](lesson:ordering) twice.
 :::
 
 :::try Count without losing

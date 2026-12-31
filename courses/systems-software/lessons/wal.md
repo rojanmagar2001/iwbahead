@@ -74,7 +74,7 @@ After recovery, **cut the file off** at the last good record before you append a
 
 ## Torn, or corrupt?
 
-A bad record at the *end* is a normal crash. That write was never confirmed, so dropping it is right. A bad record in the *middle*, with good ones after it, is something else: confirmed data has been damaged. A careful engine refuses to start, or asks for help. Silently ignoring everything after it would lose committed data.
+A bad record at the *end* is a normal crash. That write was never confirmed, so dropping it is right. A bad record with good ones after it is harder. If all of them came after the last sync, it's still a normal crash, because writes can land in any order. If the bad record had been synced, confirmed data is damaged. A careful engine tells the two apart, for example by noting how far it has synced. In the second case it refuses to start, or asks for help. Silently ignoring everything after it would lose committed data.
 
 ## What to log
 
@@ -92,7 +92,7 @@ A checkpoint done all at once produces a burst of I/O, and thus a spike in your 
 
 ## Undo
 
-If memory is short, the engine may have to write out a page that contains changes of a transaction that hasn't committed. If that transaction never commits, recovery must *undo* them. The general solution is an algorithm called ARIES: repeat everything from the log, then roll back the unfinished transactions. Engines that keep [old versions](lesson:mvcc), and LSM trees, avoid most of this.
+If memory is short, the engine may have to write out a page that contains changes of a transaction that hasn't committed. If that transaction never commits, recovery must *undo* them. The general solution is an algorithm called ARIES: repeat everything from the log, then roll back the unfinished transactions. PostgreSQL, which leaves [old versions](lesson:mvcc) in the table, and LSM trees avoid most of this.
 
 :::myth
 Writing everything twice makes a WAL slow.
@@ -126,7 +126,7 @@ Start with one. With group commit it carries further than you'd think.
 + A write was cut short and was never confirmed
 - A committed transaction has been lost by the disk
 - The log belongs to a different database file
-> Drop it, and truncate the file there. In the middle of the log, it would be a serious problem.
+> Drop it, and truncate the file there. Among records that were already synced, it would be a serious problem.
 ? Why must repeating a log record twice be harmless?
 - Two replicas may apply it at the same time
 - The disk may write the same record twice

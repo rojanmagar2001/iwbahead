@@ -87,7 +87,7 @@ So detect it at start-up and have a fallback. Hide it behind your own small I/O 
 1. Check that it works on your machine: `cat /proc/sys/kernel/io_uring_disabled` should show 0.
 2. Create a 4 GB file. Read 4 KB blocks at random with `pread` and `O_DIRECT` on one thread. Count reads per second.
 3. Do the same with `io_uring` at queue depths 1, 8, 32 and 128. Plot them.
-4. Compare with `fio --ioengine=io_uring --iodepth=32 --rw=randread --direct=1`. How close are you?
+4. Compare with `fio --name=t --filename=big --size=1g --bs=4k --ioengine=io_uring --iodepth=32 --rw=randread --direct=1`. How close are you?
 5. Link a write and an fsync, and measure against two separate calls.
 :::
 

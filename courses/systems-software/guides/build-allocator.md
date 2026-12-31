@@ -91,7 +91,7 @@ Then run a random test: allocate and free a million times, fill each block with 
 
 Put blocks up to 1 KB into slabs: pages with slots of equal size, a list for each class. Give larger ones to stage 3, and anything above 128 KB directly to `mmap`.
 
-Then give each thread its own cache of up to 64 blocks per class. Refill and empty it in halves. Careful: thread-local storage with a destructor may itself allocate. Use a `const` initialiser, or read how mimalloc solves it.
+Then give each thread its own cache of up to 64 blocks per class. Refill and empty it in halves. Careful: thread-local storage with a destructor may itself allocate. Use a `const` initialiser and a type without `Drop`, or read how mimalloc solves it.
 
 **Done when** the throughput with four threads is at least three times that with one.
 

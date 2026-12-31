@@ -79,9 +79,9 @@ Each saw a consistent snapshot, and they changed different rows, so there was no
 
 Old versions need space, and somebody has to clean them up. A version can go when no running transaction can still see it. In PostgreSQL that's `VACUUM`. In MySQL it is the purge thread.
 
-So **one forgotten transaction** can hurt the entire database. While it is open, nothing newer can be cleaned. Tables grow, and scans read more and more dead rows. An idle connection that ran `BEGIN` on Friday is a classic Monday morning.
+So **one forgotten transaction** can hurt the entire database. While it is open, nothing newer can be cleaned. Tables grow, and scans read more and more dead rows. A connection that changed one row on Friday and never committed is a classic Monday morning. In PostgreSQL, a transaction holds back cleaning once it has written something, or while it keeps a snapshot, as at `REPEATABLE READ`. A bare `BEGIN` does no harm.
 
-PostgreSQL also has 32-bit transaction numbers, which run out after about four billion and wrap around. It must mark old rows as "visible to all" in time. If that is blocked for too long, it refuses new transactions to protect the data.
+PostgreSQL also has 32-bit transaction numbers, compared in a circle. After about two billion more, an old row would seem to come from the future. It must mark old rows as "visible to all" in time. If that is blocked for too long, it refuses new transactions to protect the data.
 
 :::myth
 Inside a transaction, read-then-write is safe.
@@ -100,7 +100,7 @@ Ask how often two transactions want the same row. For a counter that everyone up
 :::try See the anomalies
 1. Open two `psql` sessions. Produce a lost update at the default level. Then prevent it in two ways.
 2. Reproduce the doctors, at `REPEATABLE READ` and at `SERIALIZABLE`. What does the error say?
-3. Leave a transaction open, update a row 100,000 times in the other session, and watch the table's size.
+3. Run `BEGIN ISOLATION LEVEL REPEATABLE READ; SELECT * FROM t;` and leave it open. Update a row 100,000 times in the other session, and watch the table's size. Repeat with a plain `BEGIN`. What changes?
 4. Show `xmin` and `xmax` with `SELECT xmin, xmax, * FROM t`. Match them with the code above.
 5. Add sequence numbers and `snapshot()` to your own store.
 :::
@@ -116,7 +116,7 @@ Ask how often two transactions want the same row. For a counter that everyone up
 - A lost update of one and the same row
 + Write skew, which snapshots do not prevent
 > There is no common written row, so snapshot isolation sees no conflict.
-? One idle transaction has been open for three days. What is the damage?
+? One idle transaction that changed a row has been open for three days. What is the damage?
 + Old versions since then cannot be cleaned up
 - All other transactions wait until it ends
 - Its locks make every table read-only

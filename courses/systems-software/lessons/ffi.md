@@ -42,7 +42,8 @@ int load(const char *path, char **out, size_t len) {
     char *buf = malloc(len);
     if (!buf) goto close_fd;
 
-    if (read(fd, buf, len) < 0) goto free_buf;
+    // simplified: a short read counts as a failure
+    if (read(fd, buf, len) != (ssize_t)len) goto free_buf;
     *out = buf;      // the caller now owns it, and must free it
     buf = NULL;
     rc = 0;

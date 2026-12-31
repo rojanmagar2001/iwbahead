@@ -25,7 +25,7 @@ Most memory corruption is one of these:
 
 Rust prevents them with one idea: every value has one owner, and at any moment there are either many shared references or one exclusive reference, but not both. It helps to read `&T` as *shared* and `&mut T` as *exclusive*. Whether you may modify through it is a consequence of that.
 
-Exclusivity also makes code faster. With two `&mut` arguments the compiler knows that they don't overlap, so it can keep values in registers. In C it must assume that any write may change anything, unless you promise otherwise with `restrict`.
+Exclusivity also makes code faster. With two `&mut` arguments the compiler knows that they don't overlap, so it can keep values in registers. In C it must assume that two pointers of the same type may overlap, unless you promise otherwise with `restrict`.
 
 ## What a lifetime is
 
@@ -108,7 +108,7 @@ Leaking is considered safe, because it corrupts nothing. Reference cycles leak, 
 :::debate is fighting the borrow checker a sign of bad design?
 **Yes, often:** the errors tend to point at data with no clear owner. Moving ownership to one place makes the code simpler in any language.
 
-**No, not always:** some correct designs, such as doubly linked lists and self-referential structs, simply cannot be expressed. That is what [unsafe](lesson:unsafe) is for.
+**No, not always:** some correct designs, such as doubly linked lists and self-referential structs, cannot be expressed with plain references. That is what [unsafe](lesson:unsafe) is for.
 
 Try the redesign first. If the third redesign is worse than the original, wrap the unsafe version in a small safe interface.
 :::
@@ -116,7 +116,7 @@ Try the redesign first. If the third redesign is worse than the original, wrap t
 :::try Make it zero-copy
 1. Write a parser for `key=value&key=value` that returns `Vec<(String, String)>`.
 2. Change it to return slices of the input. Which signatures change?
-3. Benchmark both on a 10 MB input. Look at the allocations with `strace -c` or `heaptrack`.
+3. Benchmark both on a 10 MB input. Count the allocations with `heaptrack`.
 4. Now support `%20` decoding. Some values can no longer borrow. Solve it with `Cow<str>`.
 5. Write a tree with parent links twice: with `Rc<RefCell<Node>>` and with indices into a `Vec`. Keep the one you would like to maintain.
 :::

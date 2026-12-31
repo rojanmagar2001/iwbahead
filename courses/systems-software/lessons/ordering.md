@@ -110,7 +110,7 @@ Mara Bos, in *Rust Atomics and Locks*, suggests treating SeqCst as a warning sig
 2. Change all four to `SeqCst` and run it again.
 3. Compile both versions with `cargo asm`. Which instruction appears?
 4. Run the publish example under Miri with `Relaxed` instead. Try different seeds with `-Zmiri-many-seeds`.
-5. Test your ring buffer from the last lesson with `loom`. Then weaken the orderings one at a time, until it fails.
+5. Test your ring buffer from the last lesson with `loom`. (It treats `SeqCst` loads and stores as acquire and release, so it can report a failure that real `SeqCst` would prevent.) Then weaken the orderings one at a time, until it fails.
 :::
 
 :::quiz

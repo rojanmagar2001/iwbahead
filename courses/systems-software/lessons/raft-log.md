@@ -49,7 +49,7 @@ The last assertion guards against a famous mistake: truncating always, not only 
 
 ## Commit
 
-An entry is **committed** when it's stored on a majority. From then on it can never be lost. The leader tracks how far each follower has got, and moves its `commit_index` forward. It tells followers in the next message, and each server *applies* committed entries to its own state machine, in order.
+An entry is **committed** when the leader *that created it* has stored it on a majority. From then on it can never be lost. (Entries from earlier terms need more care, as you'll see below.) The leader tracks how far each follower has got, and moves its `commit_index` forward. It tells followers in the next message, and each server *applies* committed entries to its own state machine, in order.
 
 The follower syncs its log **before** saying yes. The leader counts that as "stored".
 
@@ -62,7 +62,7 @@ Why? Follow this story with servers S1 to S5:
 1. S1 leads in term 2. It stores entry *A* on S1 and S2, then crashes.
 2. S5 wins term 3 with the votes of S3 and S4, who don't have *A*. It writes *B* to its own log, then crashes.
 3. S1 returns, wins term 4, and copies the old *A* to S3. Now *A* is on **three of five**.
-4. If S1 crashes now, S5 can win again: its last entry has term 3, and that beats term 2 on S2, S3 and S4. It overwrites *A* with *B*.
+4. If S1 crashes now, S5 can win again: its last entry has term 3, which beats term 2 on S2 and S3, and S4 never received *A*. It overwrites *A* with *B*.
 
 So *A* was on a majority and still vanished. If S1 had told a client "committed" in step 3, that would have been a lie.
 
@@ -77,7 +77,7 @@ If the leader simply answers reads from its own state, it might have been replac
 | Way | Cost |
 |---|---|
 | Send the read through the log | a full write for each read |
-| **ReadIndex:** note the commit index, confirm leadership with one round of heartbeats, answer when applied up to there | one round trip, shared by many reads |
+| **ReadIndex:** once an entry of your own term is committed, note the commit index, confirm leadership with one round of heartbeats, answer when applied up to there | one round trip, shared by many reads |
 | **Lease:** as long as a majority confirmed recently, nobody else can be leader | none, but relies on clocks not drifting too far |
 
 Start with the first. It is slow and correct. Then build ReadIndex.
@@ -127,7 +127,7 @@ Build one. Then read how TiKV combines the heartbeats of many.
 > Truncate only at a real conflict: same index, different term.
 ? An entry from term 2 is on a majority, and the leader is in term 4. Is it committed?
 - Yes, since a majority has stored it
-- Yes, once all of the servers have it
+- Yes, once those servers have synced it
 + Not until an entry of term 4 is on a majority
 > Until then, a server with a last entry from term 3 could win and overwrite it.
 ? What is the method called in which a leader notes its commit index and confirms its leadership before answering a read?

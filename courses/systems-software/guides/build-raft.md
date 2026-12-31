@@ -56,7 +56,7 @@ Follow Figure 2 literally. Random timeouts come from the simulator's generator.
 1. Truncate only when there's a real conflict.
 2. Commit only entries of the current term by counting.
 3. An answer to an *old* request may arrive late. Use what the request contained, and not the present state, to calculate `match_index`.
-4. The election timer is reset by a message from the *current* leader and by *granting* a vote, and by nothing else.
+4. The election timer is reset by a message from the *current* leader, by *granting* a vote, and by starting an election yourself. Nothing else resets it.
 
 **Done when** commands arrive in the same order everywhere, with 20% of messages lost and constant crashes.
 
@@ -70,7 +70,7 @@ Clients: a request goes to the leader, and others answer with who that is. Each 
 
 ## Stage 5: reads, snapshots, members
 
-- Reads first through the log. Then with ReadIndex. Measure both.
+- Reads first through the log. Then with ReadIndex, but only after the new leader has committed an entry of its own term. Measure both.
 - Snapshots, so that the log doesn't grow without limit, and `InstallSnapshot` for servers that were away for a long time.
 - PreVote, so that a returning server doesn't disturb anyone.
 - Optional: change the members one at a time.

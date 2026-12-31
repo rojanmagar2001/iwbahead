@@ -58,7 +58,7 @@ Rows have different lengths, so a page can't be an array. The standard answer is
            slots grow ▶                ◀ rows grow
 ```
 
-Slots are fixed in size and sorted by key. Each one holds the offset of its row. To insert in sorted order, you shift a few two-byte slots, not the rows. Others refer to a row as (page, slot), so that rows can move inside the page without anyone noticing.
+Slots are fixed in size and sorted by key. Each one holds the offset of its row. To insert in sorted order, you shift a few two-byte slots, not the rows. In pages that aren't sorted, such as those of PostgreSQL's tables, slots never shift. There, others refer to a row as (page, slot), and the row can move inside the page without anyone noticing.
 
 ## Random keys hurt
 
@@ -112,7 +112,7 @@ PostgreSQL, MySQL and SQLite are B-trees. RocksDB, Cassandra and most newer dist
 - To find out quickly whether the page is full
 - To store a checksum for each of the rows
 + To sort and move rows without touching the others
-> References use the slot number, which stays the same when the row moves.
+> Only the small offsets move. The rows stay where they are.
 ? What is the ratio of bytes written to disk to bytes changed by the user called?
 = write amplification
 > Read and space amplification are its two siblings. Every storage engine trades one for another.

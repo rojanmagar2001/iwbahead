@@ -29,7 +29,7 @@ So one thread that syncs after every write can do hundreds or a few thousand ope
 
 Without a sync in between, writes can reach the disk **in any order**. Two writes to one file, or to two files: after a crash you may find the second without the first. A single write of several pages may also be there only in part. This is a *torn write*. Drives usually guarantee that a sector of 512 or 4096 bytes is written completely or not at all. Nothing larger is safe.
 
-So `fsync` has two uses. It makes data durable, and it's a *barrier*: everything before it is on disk before anything after it begins.
+So `fsync` has two uses. It makes data durable, and it's a *barrier* for that file: everything written to it before is on disk before anything after it begins. Other files need a sync of their own.
 
 ## Replacing a file safely
 
@@ -92,7 +92,7 @@ Both are honest as long as it's documented. The dishonest version is a benchmark
 :::try Lose some data
 1. Measure on your machine: 1000 writes of 4 KB without sync, with `sync_data` after each, and with one after every 100.
 2. Run `strace -e trace=fsync,fdatasync,rename` on an editor while you save a file. Which steps does it take?
-3. Write `replace` without step 1, inside a virtual machine. Cut its power (`virsh destroy`) shortly after. Repeat until the file is empty.
+3. Write `replace` without step 1, inside a virtual machine, on ext4 mounted with `noauto_da_alloc`. (By default, ext4 hides this particular bug. Other filesystems may not.) Cut its power (`virsh destroy`) shortly after. Repeat until the file is empty.
 4. Build the test layer from point 2 above for a struct with `write`, `sync` and `crash`.
 5. Read the PostgreSQL wiki page on "fsync errors".
 :::

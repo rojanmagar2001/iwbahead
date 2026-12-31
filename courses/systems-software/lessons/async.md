@@ -116,7 +116,7 @@ Real runtimes replace the timer thread with a *timer wheel* and add a *reactor* 
 
 ## The rule of cooperation
 
-A task runs until its next `.await`. Nobody can interrupt it. If it computes for 200 ms, or calls a blocking function, every other task on that thread waits for 200 ms. If you know Node, this is the same as blocking the event loop. Move long computation to `spawn_blocking` or a thread pool.
+A task runs until an `.await` that has to wait. One whose result is already there doesn't stop it, and nobody can interrupt it. If it computes for 200 ms, or calls a blocking function, every other task on that thread waits for 200 ms. If you know Node, this is the same as blocking the event loop. Move long computation to `spawn_blocking` or a thread pool.
 
 Aim for less than about 100 microseconds between two awaits.
 

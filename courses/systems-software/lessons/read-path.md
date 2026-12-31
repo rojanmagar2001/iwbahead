@@ -65,9 +65,9 @@ For your phase 3 project, use the page cache. Try direct I/O as an extension.
 :::
 
 :::try Prove each step
-1. Create a 1 GB file. Drop the caches with `echo 3 | sudo tee /proc/sys/vm/drop_caches`, then `time cat big > /dev/null` twice. Explain both numbers.
+1. Create a 1 GB file and run `sync`, because pages that are not on disk yet cannot be dropped. Drop the caches with `echo 3 | sudo tee /proc/sys/vm/drop_caches`, then `time cat big > /dev/null` twice. Explain both numbers.
 2. Run `vmstat 1` during a cold read. Find the thread in state D (`b`) and the blocks read (`bi`).
-3. Run `strace -T -e read cat big > /dev/null | head` on a cold cache. Which reads are slow? What did readahead do for the others?
+3. Run `strace -T -e read cat big 2>&1 >/dev/null | head` on a cold cache. Which reads are slow? What did readahead do for the others?
 4. Write 500 MB with `dd`, and watch `Dirty` in `/proc/meminfo` while it drains.
 5. **The gate:** record yourself explaining the eight steps, from memory, in under four minutes. Listen for the places where you wave your hands.
 :::
@@ -93,7 +93,7 @@ For your phase 3 project, use the page cache. Try direct I/O as an extension.
 = read-ahead
 = read ahead
 > `posix_fadvise` lets you tell the kernel that access will be random, so that it does not bother.
-? A storage benchmark reports 2 million reads a second from one SSD. What would you ask first?
+? A storage benchmark reports 20 million reads a second from one SSD. What would you ask first?
 ~ How large the data is compared with RAM, and whether the cache was cold. At that rate most reads probably come from memory, so the result says little about the disk or the engine's disk path.
 > Then ask about the latency at p99, not only the rate.
 :::

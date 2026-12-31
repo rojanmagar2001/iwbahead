@@ -91,9 +91,9 @@ A middle way: in CI, count *instructions* with a tool based on Valgrind, because
 :::
 
 :::quiz
-? A benchmark reports that sorting a million items takes 0 ns. What is the likely reason?
-- The items were already in sorted order
-+ The compiler removed a sort nobody used
+? A benchmark reports that adding up a million numbers takes 0 ns. What is the likely reason?
+- The numbers were already in the cache
++ The compiler removed a sum nobody used
 - The clock is too coarse for such a test
 > Pass the result to `black_box`. Then check that the time grows when the input does.
 ? You compare a function with itself and get a difference of 5%. What does this tell you?

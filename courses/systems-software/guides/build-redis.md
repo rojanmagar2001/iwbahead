@@ -81,7 +81,7 @@ $ redis-benchmark -p 7000 -t set,get -n 1000000 -c 50 -P 16
 
 ## Stage 5: durability
 
-Write each changing command to an *append-only file*, with the checksum from the [WAL lesson](lesson:wal), and read it back at the start. Offer the same three choices as Redis: sync always, once a second, or never.
+Write each changing command to an *append-only file*, with the checksum from the [WAL lesson](lesson:wal), and read it back at the start. Log an expiry as an absolute time, or every restart will extend it. Offer the same three choices as Redis: sync always, once a second, or never.
 
 With "always", use group commit: process all commands from one round of the event loop, sync once, and send the answers only **then**.
 

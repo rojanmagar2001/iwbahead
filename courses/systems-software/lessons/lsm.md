@@ -78,13 +78,13 @@ A **tombstone** can be dropped only when no older file can still contain the key
 
 ## Changing the set of files
 
-A compaction deletes three files and adds one. If the program crashes in between, which files are valid? A **manifest** answers that. It is a small log of its own: "added 17, removed 12, 13, 14". The new file is written and [synced](lesson:fsync) first, then the manifest record. Only after that may the old files go. Files that the manifest doesn't mention are leftovers, and are deleted at start-up.
+A compaction deletes three files and adds one. If the program crashes in between, which files are valid? A **manifest** answers that. It is a small log of its own: "added 17, removed 12, 13, 14". The new file is written and [synced](lesson:fsync) first, together with its directory, then the manifest record. Only after that may the old files go. Files that the manifest doesn't mention are leftovers, and are deleted at start-up.
 
 ## What goes wrong in practice
 
 - **Write stalls.** If inserts arrive faster than compaction can merge, files pile up, and the engine has to slow down or stop writers. The p99 of writes jumps from microseconds to seconds.
 - **Scans over tombstones.** A queue built on an LSM tree deletes at the front. Finding the first live entry means reading past a million tombstones.
-- **Range scans.** Bloom filters don't help them. Every file has to be asked.
+- **Range scans.** Bloom filters don't help them. Every file whose key range overlaps has to be asked.
 
 :::myth
 LSM trees write less than B-trees.
@@ -130,6 +130,6 @@ RocksDB lets you mix: tiered at the top, leveled below. For your project, begin 
 = mem table
 > Often a skip list, because it allows several writers and ordered reads.
 ? In which order must a compaction sync its new file, record the change and delete the old files, and why?
-~ First write and sync the new file, then add the record to the manifest and sync that, then delete the old files. A crash at any point leaves either the old set or the new set complete. In another order the manifest could name a missing file.
+~ First write and sync the new file and its directory, then add the record to the manifest and sync that, then delete the old files. A crash at any point leaves either the old set or the new set complete. In another order the manifest could name a missing file.
 > Leftover files that the manifest does not list are removed at the next start.
 :::

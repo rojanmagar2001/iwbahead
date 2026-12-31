@@ -53,14 +53,14 @@ The check in `wait` is the clever part. The kernel compares and falls asleep as 
 
 A real mutex uses three states: 0 is free, 1 is locked, 2 is locked and somebody may be waiting.
 
-- **Lock:** try to change 0 to 1. If that works, done, with no system call. If not, spin briefly. Then set it to 2 and call `wait`.
+- **Lock:** try to change 0 to 1. If that works, done, with no system call. If not, spin briefly. Then swap in a 2 and look at the old value. If it was 0, the lock was just released and is now yours. Otherwise call `wait(addr, 2)`, and swap again when you wake.
 - **Unlock:** set it to 0. If it was 2, call `wake` for one thread.
 
 The third state exists so that unlocking a lock nobody waits for needs no system call either.
 
 ## Contention is the cost
 
-A lock that's free costs about 10 to 20 ns. A lock that others want costs whatever the holder takes, plus sleeping and waking at several microseconds each. So don't ask "is this lock slow?". Ask "how much of the time is it held?". If it is held 25% of the time, no more than four threads' worth of work can ever pass through it.
+A lock that's free costs about 10 to 20 ns. A lock that others want costs whatever the holder takes, plus sleeping and waking at several microseconds each. So don't ask "is this lock slow?". Ask "how much of the time is it held?". If each thread spends 25% of its work holding it, no more than four threads' worth of work can ever pass through it.
 
 From the cheapest fix to the most expensive:
 

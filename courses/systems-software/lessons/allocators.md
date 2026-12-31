@@ -53,7 +53,7 @@ A `Layout` is a size and an alignment. Notice that Rust gives the layout back wh
 
 **Slabs.** Give each size class its own pages, divided into equal slots. Neighbours have the same size, so freed slots always fit the next request. A small header per page describes all of it. The Linux kernel works this way for its own objects.
 
-General allocators such as glibc's malloc, jemalloc and mimalloc combine these: size classes in slabs for small requests, and `mmap` directly for very large ones.
+General allocators combine these. jemalloc and mimalloc use slabs with size classes for small requests. glibc's malloc cuts blocks of mixed sizes from one heap, and keeps the free ones in lists by size. Very large requests get a mapping of their own.
 
 ## Coalescing
 

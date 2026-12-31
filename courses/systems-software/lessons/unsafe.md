@@ -22,7 +22,7 @@ The compiler relies on certain things never happening. If one does, the program 
 
 - dereferencing a pointer that is null, dangling or misaligned
 - a data race
-- creating a value that its type doesn't allow: a `bool` of 3, a null reference, a `str` that isn't UTF-8
+- creating a value that its type doesn't allow: a `bool` of 3, a null reference, a `char` above `char::MAX`
 - having a `&mut T` to something while any other pointer or reference uses it
 - calling a function with the wrong signature
 

@@ -1,7 +1,7 @@
 :::predict
-A program allocates 10 GB on a machine with 4 GB of RAM, and the call succeeds. How is that possible?
+A program allocates 10 GB in blocks of 1 GB, on a machine with 4 GB of RAM, and every call succeeds. How is that possible?
 ---
-It received *addresses*, not memory. Linux finds real memory for a page only when the program first touches it. If it touches more than the machine can provide, trouble comes then, not at the allocation.
+It received *addresses*, not memory. Linux finds real memory for a page only when the program first touches it. If it touches more than the machine can provide, trouble comes then, not at the allocations. (By default, Linux refuses only a single block larger than RAM and swap together.)
 :::
 
 ## Every process has its own map
@@ -103,7 +103,7 @@ Most new storage engines manage their own cache and use explicit reads. The CMU 
 2. Count its page faults with `/usr/bin/time -v`. Divide 256 MB by the page size and compare.
 3. Run `cat /proc/self/maps` twice. The addresses differ. Find out what ASLR protects against.
 4. Map a file read-only with `mmap`, then write to it. Which signal arrives?
-5. Read a 1 GB file with `read` and then with `mmap`, with a cold cache each time, and compare. `echo 3 | sudo tee /proc/sys/vm/drop_caches` empties the cache.
+5. Read a 1 GB file with `read` and then with `mmap`, with a cold cache each time, and compare. `sync; echo 3 | sudo tee /proc/sys/vm/drop_caches` empties the cache.
 :::
 
 :::quiz

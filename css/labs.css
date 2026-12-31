@@ -71,5 +71,6 @@
 .crash .fine { color: var(--ok); }
 @media (max-width: 40rem) {
   .crash .moves { flex-direction: column; align-items: start; }
+  .crash .moves .btn { padding-inline: 0.5rem; }
   .crash :is(th, td) { padding-right: 0.5rem; overflow-wrap: normal; }
 }
